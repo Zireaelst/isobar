@@ -17,7 +17,7 @@ const filters: Record<Tab, (m: MarketWithAddress) => boolean> = {
   all: () => true,
 };
 
-export function MarketsList({ limit, showToolbar = true }: { limit?: number; showToolbar?: boolean }) {
+export function MarketsList({ limit, showToolbar = true, columns = 3 }: { limit?: number; showToolbar?: boolean; columns?: 2 | 3 }) {
   const client = useSolanaClient();
   const { cluster } = useCluster();
   const [tab, setTab] = useState<Tab>(showToolbar ? "live" : "all");
@@ -62,7 +62,7 @@ export function MarketsList({ limit, showToolbar = true }: { limit?: number; sho
         <p className="font-mono text-xs text-muted-foreground">No market is live right now. Open one, or browse what the network settled.</p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={`grid content-start gap-4 sm:grid-cols-2 ${columns === 3 ? "lg:grid-cols-3" : ""}`}>
         {isLoading &&
           Array.from({ length: 3 }, (_, i) => (
             <div key={i} className="grid gap-4 border border-border bg-card p-4">

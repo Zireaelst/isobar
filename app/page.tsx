@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
-import { IsobarField } from "./components/isobar-field";
+import { HeroScene } from "./components/hero-scene";
 import { SiteHeader } from "./components/site-header";
 import { SettlementFeed } from "./components/settlement-feed";
 import { ReadingsTicker } from "./components/readings-ticker";
@@ -68,6 +69,13 @@ const FAQ = [
 export default function Landing() {
   const client = useSolanaClient();
   const { data: stats } = useSWR(["network-stats"] as const, () => fetchNetworkStats(client), { refreshInterval: 15_000 });
+  const [temp, setTemp] = useState<number | null>(null);
+  useEffect(() => {
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=51.4584&longitude=-0.0482&current=temperature_2m")
+      .then((r) => r.json())
+      .then((j: { current?: { temperature_2m?: number } }) => setTemp(j.current?.temperature_2m ?? null))
+      .catch(() => setTemp(null));
+  }, []);
 
   const readouts = [
     { k: "Reporters", v: stats ? String(stats.stations + stats.humans) : "—", unit: "" },
@@ -82,12 +90,12 @@ export default function Landing() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <IsobarField />
+        <HeroScene temperature={temp} />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-background via-background/85 to-transparent md:w-3/5"
+          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-background via-background/70 to-transparent md:w-1/2"
         />
-        <div className="relative mx-auto grid min-h-[600px] max-w-6xl items-center gap-12 px-5 py-16 lg:grid-cols-[1.1fr_400px] lg:py-20">
+        <div className="relative mx-auto grid min-h-[640px] max-w-6xl content-start gap-12 px-5 pt-20 pb-64 md:min-h-[720px] md:content-center md:pb-20">
           <div className="grid content-center gap-6">
             <Label>
               {stats ? (
@@ -116,13 +124,12 @@ export default function Landing() {
                 Run a station
               </Link>
             </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+            <div className="flex max-w-md flex-wrap gap-x-6 gap-y-2 pt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
               <span>▪ Median of k stations</span>
               <span>▪ 10% slash outside ±1.5 °C</span>
               <span>▪ 2% of every pool to reporters</span>
             </div>
           </div>
-          <FeaturedMarket />
         </div>
       </section>
 
@@ -153,7 +160,10 @@ export default function Landing() {
             All markets →
           </Link>
         </div>
-        <MarketsList limit={3} showToolbar={false} />
+        <div className="grid gap-4 lg:grid-cols-[400px_1fr]">
+          <FeaturedMarket />
+          <MarketsList limit={2} showToolbar={false} columns={2} />
+        </div>
       </section>
 
       {/* How it works */}
