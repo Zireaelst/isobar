@@ -1,8 +1,8 @@
 {
   "name": "isobar",
   "scripts": {
-    "anchor-build": "cd anchor && anchor build --ignore-keys",
-    "anchor-test": "cd anchor && anchor build --ignore-keys && cargo test",
+    "anchor-build": "cd anchor && cargo build-sbf && anchor idl build -p vault -o target/idl/vault.json",
+    "anchor-test": "npm run anchor-build && cd anchor && cargo test",
     "build": "next build",
     "ci": "npm run build && npm run lint && npm run format:check",
     "codama:js": "codama run js",

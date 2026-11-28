@@ -192,3 +192,11 @@ RPC: herkese açık devnet RPC hız sınırlı. Colosseum kaynaklarında Helius,
 | Firecrawl, ElevenLabs, Pollar, Byte, Supabase | Hayır | Sponsor track'leri hedeflemiyoruz; Solana ana track'ine odak |
 
 Kaynak sayfalar: [Install](https://solana.com/developers/docs/intro/installation/dependencies) · [Anchor](https://solana.com/developers/docs/programs/anchor) · [Next.js + Kit](https://solana.com/developers/docs/frontend/nextjs-solana) · [x402](https://solana.com/developers/docs/payments/agentic-payments/x402) · [Pay.sh](https://solana.com/developers/docs/payments/pay-sh) · [Agent setup](https://solana.com/developers/docs/intro/agent-setup) · [Templates repo](https://github.com/solana-foundation/templates) · [Bootcamp 2026](https://github.com/solana-foundation/solana-bootcamp-2026) · [Solana Dev Skill](https://github.com/solana-foundation/solana-dev-skill)
+
+## 9. Makineye özgü kurulum notları (Faz 0'da karşılaşıldı)
+
+- **Anchor CLI derlemesi:** macOS'taki Xcode Command Line Tools bağlayıcısı (LLVM 17), Rust 1.96'nın LTO bitcode'unu okuyamıyor. Anchor'ı LTO kapalı kur:
+  `CARGO_PROFILE_RELEASE_LTO=false cargo install --git https://github.com/solana-foundation/anchor --tag v1.1.2 anchor-cli --locked`
+- **`anchor build` kullanılmıyor:** Anchor 1.1.2 platform-tools v1.52'ye sabitli, Solana CLI 4.x ise SBPFv3 hedefliyor; ikisi uyumsuz. Program `cargo build-sbf` (platform-tools v1.57) ile, IDL `anchor idl build` ile üretiliyor. `npm run anchor-build` bunu yapıyor.
+- **PATH:** `~/.cargo/bin` Solana'nın `active_release/bin` dizininden önce gelmeli.
+- **Devnet airdrop** sık sık hız sınırına takılıyor; https://faucet.solana.com kullan.
