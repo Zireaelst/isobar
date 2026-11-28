@@ -6,11 +6,13 @@ import useSWR from "swr";
 import { address as toAddress, type Address } from "@solana/kit";
 import { fetchMaybeMarket } from "../../generated/isobar";
 import { SiteHeader } from "../../components/site-header";
-import { MarketCard } from "../../components/market-card";
+import { TradePanel } from "../../components/trade-panel";
+import { Chip, countdown } from "../../components/ui";
+import { useNow } from "../../lib/hooks/use-now";
 import { ReadoutChart } from "../../components/readout-chart";
 import { useCluster } from "../../components/cluster-context";
 import { useSolanaClient } from "../../lib/solana-client-context";
-import { KIND, STATUS, TOLERANCE_MILLI, formatMilli, formatSol } from "../../lib/isobar";
+import { KIND, STATUS, TOLERANCE_MILLI, formatMilli, formatSol, yesPercent } from "../../lib/isobar";
 import { stationLabel } from "../../lib/stations";
 
 const label = "font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground";
@@ -35,6 +37,7 @@ export default function MarketPage() {
 
   const m = data ?? null;
   const settled = m?.status === STATUS.RESOLVED;
+  const now = useNow();
 
   return (
     <div className="min-h-screen">
@@ -48,6 +51,35 @@ export default function MarketPage() {
         {error && <p className="font-mono text-sm text-alert">Could not load the market: {String(error.message ?? error)}</p>}
         {isLoading && <p className="font-mono text-sm text-muted-foreground">Reading the market from devnet…</p>}
         {addr && data === null && <p className="font-mono text-sm text-muted-foreground">No isobar market at this address.</p>}
+
+        {m && addr && (
+          <header className="grid gap-4 border-b border-border-low pb-6 md:grid-cols-[1fr_auto] md:items-end">
+            <div className="grid gap-3">
+              <div className="flex flex-wrap gap-2">
+                <Chip>London</Chip>
+                <Chip>{m.kind === KIND.NUMERIC ? "Temperature" : "Yes / No"}</Chip>
+                {m.status === STATUS.OPEN && now < Number(m.closeTs) && <Chip tone="live">Closes in {countdown(Number(m.closeTs) - now)}</Chip>}
+                {m.status === STATUS.OPEN && now >= Number(m.closeTs) && <Chip tone="live">Reporting {m.reports.length}/{m.minReports}</Chip>}
+                {settled && <Chip tone="signal">Settled</Chip>}
+                {m.status === STATUS.VOID && <Chip>Void · refunded</Chip>}
+              </div>
+              <h1 className="max-w-2xl text-2xl font-medium leading-snug tracking-tight md:text-3xl">{m.question}</h1>
+            </div>
+            <div className="grid justify-items-start md:justify-items-end">
+              {settled && m.outcome.__option === "Some" ? (
+                <>
+                  <span className={`font-pixel text-5xl ${m.outcome.value ? "text-signal-soft" : "text-alert"}`}>{m.outcome.value ? "YES" : "NO"}</span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Median {formatMilli(m.resolvedValue)}</span>
+                </>
+              ) : (
+                <>
+                  <span className="font-pixel text-5xl text-signal-soft">{yesPercent(m)}%</span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">chance of YES</span>
+                </>
+              )}
+            </div>
+          </header>
+        )}
 
         {m && addr && (
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -120,9 +152,11 @@ export default function MarketPage() {
               </a>
             </div>
 
-            <aside className="grid content-start gap-3">
+            <aside className="grid content-start gap-3 lg:sticky lg:top-6">
               <span className={label}>Trade</span>
-              <MarketCard address={addr} market={m} onChanged={() => mutate()} compact />
+              <div className="border border-border bg-card">
+                <TradePanel address={addr} market={m} onDone={() => mutate()} />
+              </div>
             </aside>
           </div>
         )}
