@@ -255,7 +255,7 @@ function RequestCard({
   const minutes = Math.max(0, Math.round((Number(r.deadline) - now) / 60));
 
   return (
-    <article className="grid gap-3 border border-border bg-card p-4">
+    <article className="grid gap-3 border border-border bg-card p-4 transition-colors hover:border-muted-foreground">
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
         <span>
           RQ-{String(r.requestId).slice(-4)} / cell {r.cell.toString(16).slice(0, 7)}
@@ -287,14 +287,14 @@ function RequestCard({
             <button
               disabled={busy}
               onClick={() => onAnswer(true, photo)}
-              className="flex-1 bg-foreground py-2 font-mono text-xs uppercase tracking-[0.14em] text-background disabled:opacity-40"
+              className="flex-1 bg-signal/15 py-3 font-mono text-xs uppercase tracking-[0.14em] text-signal-soft ring-1 ring-inset ring-signal/40 hover:bg-signal hover:text-background disabled:opacity-40"
             >
               Yes
             </button>
             <button
               disabled={busy}
               onClick={() => onAnswer(false, photo)}
-              className="flex-1 border border-border py-2 font-mono text-xs uppercase tracking-[0.14em] disabled:opacity-40"
+              className="flex-1 bg-alert/10 py-3 font-mono text-xs uppercase tracking-[0.14em] text-alert ring-1 ring-inset ring-alert/30 hover:bg-alert hover:text-background disabled:opacity-40"
             >
               No
             </button>
