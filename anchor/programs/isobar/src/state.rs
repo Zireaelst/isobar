@@ -1,0 +1,113 @@
+use anchor_lang::prelude::*;
+
+pub const MAX_QUESTION_LEN: usize = 120;
+pub const MAX_REPORTS: usize = 8;
+pub const BPS: u64 = 10_000;
+
+pub const KIND_NUMERIC: u8 = 0;
+pub const KIND_BINARY: u8 = 1;
+
+pub const REPORTER_SENSOR: u8 = 0;
+pub const REPORTER_HUMAN: u8 = 1;
+
+pub const STATUS_OPEN: u8 = 0;
+pub const STATUS_RESOLVED: u8 = 1;
+pub const STATUS_VOID: u8 = 2;
+
+/// Protocol parameters. One per program.
+#[account]
+#[derive(InitSpace)]
+pub struct Config {
+    pub admin: Pubkey,
+    /// Fee taken from the total pool of a resolved market, paid to accurate reporters.
+    pub fee_bps: u16,
+    /// Share of an inaccurate reporter's stake moved to the reward pool.
+    pub slash_bps: u16,
+    /// Minimum stake (lamports) to register as a reporter.
+    pub min_stake: u64,
+    /// Seconds after a market closes during which reports are accepted.
+    pub report_window: i64,
+    /// Max distance from the median (in milli-units) for a numeric report to count as accurate.
+    pub tolerance_milli: i64,
+    pub bump: u8,
+}
+
+/// Holds market fees and slashed stake until reporters claim them.
+#[account]
+#[derive(InitSpace)]
+pub struct RewardPool {
+    pub total_in: u64,
+    pub total_out: u64,
+    pub bump: u8,
+}
+
+/// A sensor station or a person who reports readings. The stake lives in this account.
+#[account]
+#[derive(InitSpace)]
+pub struct Reporter {
+    pub owner: Pubkey,
+    pub kind: u8,
+    /// H3 cell index (resolution 7) the reporter covers.
+    pub cell: u64,
+    pub stake: u64,
+    pub reports: u32,
+    pub correct: u32,
+    pub rewards_owed: u64,
+    pub slashed: u64,
+    pub bump: u8,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, InitSpace, Debug, PartialEq)]
+pub struct ReportEntry {
+    /// Reporter PDA (not the owner wallet).
+    pub reporter: Pubkey,
+    /// Numeric: reading in milli-units (e.g. 15300 = 15.3 °C). Binary: 1 = yes, 0 = no.
+    pub value: i64,
+}
+
+/// Binary YES/NO market, parimutuel pools in SOL.
+/// Pool and position logic adapted from the Solana Foundation bootcamp
+/// (solana-bootcamp-2026/11-prediction-market, MIT).
+#[account]
+#[derive(InitSpace)]
+pub struct Market {
+    pub creator: Pubkey,
+    pub market_id: u64,
+    #[max_len(MAX_QUESTION_LEN)]
+    pub question: String,
+    pub kind: u8,
+    pub cell: u64,
+    /// Numeric markets: YES wins if median > threshold (cmp_gt) or median < threshold (!cmp_gt).
+    pub threshold: i64,
+    pub cmp_gt: bool,
+    pub close_ts: i64,
+    pub min_reports: u8,
+    pub yes_pool: u64,
+    pub no_pool: u64,
+    pub status: u8,
+    pub outcome: Option<bool>,
+    /// Median (numeric) or yes-count (binary) the market settled on.
+    pub resolved_value: i64,
+    /// Lamports moved to the reward pool on resolution.
+    pub fee: u64,
+    #[max_len(MAX_REPORTS)]
+    pub reports: Vec<ReportEntry>,
+    pub bump: u8,
+}
+
+impl Market {
+    pub fn total_pool(&self) -> Option<u64> {
+        self.yes_pool.checked_add(self.no_pool)
+    }
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct UserPosition {
+    pub market: Pubkey,
+    pub user: Pubkey,
+    pub yes_amount: u64,
+    pub no_amount: u64,
+    pub claimed: bool,
+    pub bump: u8,
+}

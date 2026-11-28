@@ -1,0 +1,47 @@
+use anchor_lang::prelude::*;
+
+#[error_code]
+pub enum IsobarError {
+    #[msg("Question is too long")]
+    QuestionTooLong,
+    #[msg("Close time must be in the future")]
+    CloseTimeInPast,
+    #[msg("min_reports must be between 1 and 8")]
+    InvalidMinReports,
+    #[msg("Invalid market kind")]
+    InvalidKind,
+    #[msg("Bet amount must be greater than zero")]
+    InvalidBetAmount,
+    #[msg("Betting is closed for this market")]
+    BettingClosed,
+    #[msg("Market is not open")]
+    MarketNotOpen,
+    #[msg("Stake is below the minimum")]
+    StakeTooLow,
+    #[msg("Reports are not accepted right now")]
+    ReportWindowClosed,
+    #[msg("Reporter kind does not match the market")]
+    ReporterKindMismatch,
+    #[msg("Reporter does not cover this market's cell")]
+    ReporterCellMismatch,
+    #[msg("Reporter already reported on this market")]
+    DuplicateReport,
+    #[msg("Market already has the maximum number of reports")]
+    TooManyReports,
+    #[msg("Binary reports must be 0 or 1")]
+    InvalidBinaryValue,
+    #[msg("Not enough reports yet and the report window is still open")]
+    ResolutionTooEarly,
+    #[msg("Reporter accounts must be passed in report order")]
+    ReporterAccountsMismatch,
+    #[msg("Market is not settled")]
+    NotSettled,
+    #[msg("Already claimed")]
+    AlreadyClaimed,
+    #[msg("Nothing to claim")]
+    NothingToClaim,
+    #[msg("Arithmetic overflow")]
+    Overflow,
+    #[msg("Invalid config value")]
+    InvalidConfig,
+}
