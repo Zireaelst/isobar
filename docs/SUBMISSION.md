@@ -13,7 +13,7 @@ isobar lets anyone open YES/NO markets on physical-world questions, like the tem
 
 **Tracks:** Solana — Best App Overall (Dev3pack Türkiye local track'e de otomatik girer).
 
-**GitHub:** https://github.com/Zireaelst/isobar *(teslimden önce public yapılmalı)*
+**GitHub:** https://github.com/Zireaelst/isobar
 
 **Live demo:** https://isobar-five.vercel.app
 
@@ -28,7 +28,7 @@ isobar lets anyone open YES/NO markets on physical-world questions, like the tem
 | Proje adı ve kısa açıklama | ✅ yukarıda |
 | Rust ile özgün Solana programı, en az devnet | ✅ Anchor 1.1.2, `2wMTgamb…nycy` |
 | Program adresi README'de | ✅ |
-| Public GitHub repo, README + kurulum | ⏳ repo şu an private |
+| Public GitHub repo, README + kurulum | ✅ public |
 | Demo videosu (< 3 dk) | ⏳ çekilecek |
 | Canlı demo linki | ✅ isobar-five.vercel.app |
 | Bonus: Solana kütüphanelerinin yoğun kullanımı | ✅ Anchor, `@solana/kit`, Codama, LiteSVM, wallet-standard |
