@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useNow } from "../lib/hooks/use-now";
 import useSWR from "swr";
 import { toast } from "sonner";
@@ -38,7 +39,30 @@ function statusLabel(m: Market, now: number) {
   return { text: `Reporting ${m.reports.length}/${m.minReports}`, live: true };
 }
 
-export function MarketCard({ address, market: m, onChanged }: { address: Address; market: Market; onChanged: () => void }) {
+/** Fee the program takes from a resolved pool (Config.fee_bps on devnet). */
+const FEE_BPS = 200;
+
+/** What a new bet would pay out if its side wins, given the current pools (parimutuel, after fee). */
+function previewPayout(m: Market, lamports: bigint, yes: boolean): bigint {
+  if (lamports <= 0n) return 0n;
+  const side = (yes ? m.yesPool : m.noPool) + lamports;
+  const total = m.yesPool + m.noPool + lamports;
+  const net = total - (total * BigInt(FEE_BPS)) / 10_000n;
+  return (lamports * net) / side;
+}
+
+export function MarketCard({
+  address,
+  market: m,
+  onChanged,
+  compact = false,
+}: {
+  address: Address;
+  market: Market;
+  onChanged: () => void;
+  /** On the market page: no question link and no quorum list (the page shows both). */
+  compact?: boolean;
+}) {
   const now = useNow();
   const client = useSolanaClient();
   const { wallet, signer, status } = useWallet();
@@ -60,6 +84,7 @@ export function MarketCard({ address, market: m, onChanged }: { address: Address
   const st = statusLabel(m, now);
   const median = m.resolvedValue;
   const payout = position ? payoutFor(m, position) : 0n;
+  const lamportsIn = BigInt(Math.max(0, Math.round((Number(amount) || 0) * Number(LAMPORTS_PER_SOL))));
 
   async function run(label: string, build: () => Promise<Parameters<typeof send>[0]["instructions"][number]>) {
     if (!signer) return toast.error("Connect a wallet first");
@@ -103,7 +128,19 @@ export function MarketCard({ address, market: m, onChanged }: { address: Address
         </span>
       </header>
 
-      <h3 className="px-4 pt-5 pb-2 text-lg font-medium tracking-tight">{m.question}</h3>
+      <h3 className="px-4 pt-5 pb-2 text-lg font-medium tracking-tight">
+        {compact ? (
+          m.question
+        ) : (
+          <Link href={`/markets/${address}`} className="hover:text-signal-soft">
+            {m.question} <span className="font-mono text-xs text-muted-foreground">↗</span>
+          </Link>
+        )}
+      </h3>
+
+      <div className="mx-4 mt-2 flex h-1.5 bg-border-low" aria-hidden="true">
+        <div className="bg-signal" style={{ width: `${yes}%` }} />
+      </div>
 
       <div className="mx-4 my-3 grid grid-cols-2 gap-px border border-border-low bg-border-low">
         {[
@@ -149,6 +186,13 @@ export function MarketCard({ address, market: m, onChanged }: { address: Address
             Buy no
           </button>
           {status !== "connected" && <span className="font-mono text-xs text-muted-foreground">Connect a wallet to trade</span>}
+          {lamportsIn > 0n && (
+            <p className="w-full font-mono text-[11px] text-muted-foreground">
+              Pays about <span className="text-signal-soft">{formatSol(previewPayout(m, lamportsIn, true))} SOL</span> if YES wins ·{" "}
+              <span className="text-foreground">{formatSol(previewPayout(m, lamportsIn, false))} SOL</span> if NO wins · 2% fee goes to
+              reporters
+            </p>
+          )}
         </div>
       )}
 
@@ -170,7 +214,7 @@ export function MarketCard({ address, market: m, onChanged }: { address: Address
         </div>
       )}
 
-      {m.reports.length > 0 && (
+      {!compact && m.reports.length > 0 && (
         <div className="grid gap-1.5 border-t border-border-low px-4 py-3 font-mono text-xs text-muted">
           <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
             Reporter quorum / k = {m.minReports}
