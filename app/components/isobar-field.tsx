@@ -63,9 +63,9 @@ export function IsobarField({ className = "" }: { className?: string }) {
       pointer.y += (pointer.ty - pointer.y) * 0.04;
       const desktop = W > 900;
       const phone = W < 700;
-      const cx = (desktop ? W * 0.7 : phone ? W * 0.9 : W * 0.8) / C + pointer.x * 1.5;
+      const cx = (desktop ? W * 0.74 : phone ? W * 0.9 : W * 0.88) / C + pointer.x * 1.5;
       const cy = (desktop ? H * 0.47 : phone ? H * 0.82 : H * 0.42) / C + pointer.y * 1.5;
-      const Rmax = Math.min(desktop ? H * 0.62 : W * 0.6, 560) / C;
+      const Rmax = Math.min(desktop ? Math.min(H * 0.58, W * 0.28) : phone ? W * 0.6 : W * 0.34, 520) / C;
       ctx.clearRect(0, 0, W, H);
 
       ctx.fillStyle = "rgba(46,52,58,0.35)";

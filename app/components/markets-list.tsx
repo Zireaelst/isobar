@@ -20,7 +20,7 @@ const filters: Record<Tab, (m: MarketWithAddress) => boolean> = {
 export function MarketsList({ limit, showToolbar = true }: { limit?: number; showToolbar?: boolean }) {
   const client = useSolanaClient();
   const { cluster } = useCluster();
-  const [tab, setTab] = useState<Tab>("live");
+  const [tab, setTab] = useState<Tab>(showToolbar ? "live" : "all");
   const { data, error, isLoading, mutate } = useSWR(["markets", cluster] as const, () => fetchMarkets(client), {
     refreshInterval: 5_000,
   });

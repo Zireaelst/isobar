@@ -18,7 +18,7 @@ export function SettlementFeed() {
     <section className="mx-auto grid max-w-6xl gap-4 px-5 py-16">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-3">
-          <span className={label}>(02) Settled on devnet</span>
+          <span className={label}>(03) Settled on devnet</span>
           <h2 className="font-pixel-round text-3xl md:text-4xl">Readouts, not opinions.</h2>
         </div>
         <Link href="/markets" className={`${label} hover:text-foreground`}>
