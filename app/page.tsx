@@ -7,6 +7,7 @@ import { SiteHeader } from "./components/site-header";
 import { SettlementFeed } from "./components/settlement-feed";
 import { ReadingsTicker } from "./components/readings-ticker";
 import { MarketsList } from "./components/markets-list";
+import { FeaturedMarket } from "./components/featured-market";
 import { Label } from "./components/ui";
 import { useSolanaClient } from "./lib/solana-client-context";
 import { fetchNetworkStats, formatSol } from "./lib/isobar";
@@ -86,34 +87,42 @@ export default function Landing() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-background via-background/85 to-transparent md:w-3/5"
         />
-        <div className="relative mx-auto grid min-h-[560px] max-w-6xl content-center gap-6 px-5 py-16 md:min-h-[620px]">
-          <Label>
-            {stats ? (
-              <>
-                <span className="text-alert">●</span> {stats.marketsLive} live · {stats.stations} stations · Solana devnet
-              </>
-            ) : (
-              "Reading the chain…"
-            )}
-          </Label>
-          <h1 className="max-w-xl font-pixel-round text-5xl leading-[1.02] md:text-7xl">
-            Markets that settle
-            <br />
-            <span className="text-muted">on the real world.</span>
-          </h1>
-          <p className="max-w-md text-lg text-muted">
-            Trade the temperature in London. Every market resolves from a quorum of sensors and people who staked on telling
-            the truth.
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link href="/markets" className="inline-flex items-center bg-foreground font-mono text-xs uppercase tracking-[0.14em] text-background">
-              <span className="px-5 py-3.5">Trade a market</span>
-              <span className="bg-signal px-4 py-3.5">→</span>
-            </Link>
-            <Link href="/report" className="border border-border px-5 py-3.5 font-mono text-xs uppercase tracking-[0.14em] hover:border-muted hover:bg-card">
-              Become a reporter
-            </Link>
+        <div className="relative mx-auto grid min-h-[600px] max-w-6xl items-center gap-12 px-5 py-16 lg:grid-cols-[1.1fr_400px] lg:py-20">
+          <div className="grid content-center gap-6">
+            <Label>
+              {stats ? (
+                <>
+                  <span className="text-alert">●</span> {stats.marketsLive} live · {stats.stations} stations · Solana devnet
+                </>
+              ) : (
+                "Reading the chain…"
+              )}
+            </Label>
+            <h1 className="max-w-xl font-pixel-round text-5xl leading-[1.02] md:text-7xl">
+              Markets that settle
+              <br />
+              <span className="text-muted">on the real world.</span>
+            </h1>
+            <p className="max-w-md text-lg text-muted">
+              Trade the temperature in London. Every market resolves from a quorum of staked sensors that sign their
+              readings, and the ones that lie lose their stake.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href="/markets" className="inline-flex items-center bg-foreground font-mono text-xs uppercase tracking-[0.14em] text-background">
+                <span className="px-5 py-3.5">Trade a market</span>
+                <span className="bg-signal px-4 py-3.5">→</span>
+              </Link>
+              <Link href="/stations" className="border border-border bg-background/60 px-5 py-3.5 font-mono text-xs uppercase tracking-[0.14em] backdrop-blur hover:border-muted">
+                Run a station
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              <span>▪ Median of k stations</span>
+              <span>▪ 10% slash outside ±1.5 °C</span>
+              <span>▪ 2% of every pool to reporters</span>
+            </div>
           </div>
+          <FeaturedMarket />
         </div>
       </section>
 
