@@ -588,3 +588,122 @@ fn stake_loan_is_repaid_from_rewards() {
     env.claim_rewards(&others[0]).unwrap();
     assert!(env.lamports(&others[0].pubkey()) > before + earned - SOL / 1000);
 }
+
+// ---- Device-signed reports ----------------------------------------------------
+
+fn device_pda(reporter: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[b"device", reporter.as_ref()], &PROGRAM_ID).0
+}
+
+/// Ed25519 precompile instruction with pubkey, signature and message all inside its own data.
+fn ed25519_ix(key: &ed25519_dalek::SigningKey, message: &[u8]) -> Instruction {
+    use ed25519_dalek::Signer as _;
+    let sig = key.sign(message).to_bytes();
+    let pk = key.verifying_key().to_bytes();
+    let (pk_off, sig_off, msg_off) = (16u16, 48u16, 112u16);
+    let mut data = vec![1u8, 0u8];
+    for v in [sig_off, u16::MAX, pk_off, u16::MAX, msg_off, message.len() as u16, u16::MAX] {
+        data.extend_from_slice(&v.to_le_bytes());
+    }
+    data.extend_from_slice(&pk);
+    data.extend_from_slice(&sig);
+    data.extend_from_slice(message);
+    Instruction {
+        program_id: "Ed25519SigVerify111111111111111111111111111".parse().unwrap(),
+        accounts: vec![],
+        data,
+    }
+}
+
+fn signed_report_ix(relayer: &Pubkey, owner: &Pubkey, market: Pubkey, value: i64) -> Instruction {
+    let reporter = reporter_pda(owner);
+    ix(
+        accounts::SubmitSignedReport {
+            relayer: *relayer,
+            config: config_pda(),
+            reporter,
+            device: device_pda(&reporter),
+            market,
+            instructions: solana_instructions_sysvar::ID,
+        },
+        instruction::SubmitSignedReport { value },
+    )
+}
+
+impl Env {
+    fn send_many(&mut self, ixs: &[Instruction], payer: &Keypair) -> Result<(), String> {
+        self.svm.expire_blockhash();
+        let tx = Transaction::new_signed_with_payer(ixs, Some(&payer.pubkey()), &[payer], self.svm.latest_blockhash());
+        self.svm.send_transaction(tx).map(|_| ()).map_err(|e| format!("{:?}", e.err))
+    }
+
+    fn register_device(&mut self, owner: &Keypair, device: &ed25519_dalek::SigningKey) {
+        let reporter = reporter_pda(&owner.pubkey());
+        self.send(
+            ix(
+                accounts::RegisterDevice {
+                    owner: owner.pubkey(),
+                    reporter,
+                    device: device_pda(&reporter),
+                    system_program: system_program::ID,
+                },
+                instruction::RegisterDevice { device: Pubkey::new_from_array(device.verifying_key().to_bytes()) },
+            ),
+            &[],
+            Some(owner),
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn relayer_submits_device_signed_reports() {
+    let mut env = Env::new();
+    let station = env.register(REPORTER_SENSOR, MIN_STAKE);
+    let device = ed25519_dalek::SigningKey::from_bytes(&[42u8; 32]);
+    env.register_device(&station, &device);
+
+    let creator = env.funded(5);
+    let market = env.create_market(&creator, 11, KIND_NUMERIC, 15_000, 1);
+    let other = env.create_market(&creator, 12, KIND_NUMERIC, 15_000, 1);
+    env.set_time(START + 3_600);
+
+    // The relayer is a stranger with SOL; the station owner never signs.
+    let relayer = env.funded(1);
+    let value = 15_300i64;
+
+    // No signature instruction: rejected.
+    assert!(env.send_many(&[signed_report_ix(&relayer.pubkey(), &station.pubkey(), market, value)], &relayer).is_err());
+
+    // Signed by a different key: rejected.
+    let impostor = ed25519_dalek::SigningKey::from_bytes(&[7u8; 32]);
+    let msg = crate::report_message(&market, value);
+    assert!(env
+        .send_many(&[ed25519_ix(&impostor, &msg), signed_report_ix(&relayer.pubkey(), &station.pubkey(), market, value)], &relayer)
+        .is_err());
+
+    // A signature for another market cannot be replayed here.
+    let other_msg = crate::report_message(&other, value);
+    assert!(env
+        .send_many(&[ed25519_ix(&device, &other_msg), signed_report_ix(&relayer.pubkey(), &station.pubkey(), market, value)], &relayer)
+        .is_err());
+
+    // A different value than the one signed: rejected.
+    assert!(env
+        .send_many(&[ed25519_ix(&device, &msg), signed_report_ix(&relayer.pubkey(), &station.pubkey(), market, value + 1)], &relayer)
+        .is_err());
+
+    // Correct device signature: accepted, and counted on the device.
+    env.send_many(&[ed25519_ix(&device, &msg), signed_report_ix(&relayer.pubkey(), &station.pubkey(), market, value)], &relayer)
+        .unwrap();
+    let m: Market = env.read(&market);
+    assert_eq!(m.reports.len(), 1);
+    assert_eq!(m.reports[0].value, value);
+    let d: Device = env.read(&device_pda(&reporter_pda(&station.pubkey())));
+    assert_eq!(d.reports, 1);
+
+    // Same reading again: duplicate.
+    assert!(env
+        .send_many(&[ed25519_ix(&device, &msg), signed_report_ix(&relayer.pubkey(), &station.pubkey(), market, value)], &relayer)
+        .is_err());
+}
