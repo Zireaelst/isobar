@@ -2,7 +2,7 @@
 
 Prediction markets that settle on the real world. Markets on physical-world questions resolve from a quorum of staked reporters — sensor stations and people — on Solana.
 
-Built for the Dev3pack Solana hackathon. Status: Phase 1 (program core on devnet).
+Built for the Dev3pack Solana hackathon. Status: Phase 2 (human reporters and agent).
 
 ## Devnet
 
@@ -31,3 +31,16 @@ npx tsx --env-file=.env.local scripts/init-config.ts   # one-time devnet config
 ```
 
 Requires Solana CLI, Anchor 1.1.2 and Node 22. Base template: Solana Foundation `kit/nextjs-anchor` ([notes](docs/template-nextjs-anchor.md)).
+
+## Demo scripts (devnet)
+
+```bash
+npx tsx --env-file=.env.local scripts/create-market.ts 9.5 5     # open a London market closing in 5 min
+npx tsx --env-file=.env.local scripts/stations.ts                # six stations report and resolve
+npx tsx --env-file=.env.local scripts/request.ts "Is X open?"   # open a verification request
+npx tsx --env-file=.env.local scripts/humans.ts answer <request> yes,yes,no
+npx tsx --env-file=.env.local scripts/humans.ts settle <request>
+npx tsx --env-file=.env.local scripts/agent.ts "Open a London market closing in 10 minutes"
+```
+
+The agent (`scripts/agent.ts`) uses Claude (`claude-opus-5-5`) through the Anthropic SDK tool runner. It reads the Open-Meteo forecast, opens a market near the forecast, splits seed liquidity by its own probability and can open verification requests. Spending caps live in code: 0.05 SOL seed per market, 0.02 SOL per bounty, 0.15 SOL per run.
