@@ -3,6 +3,9 @@
 // Run: npx tsx --env-file=.env.local scripts/stations.ts [--once]
 import { AccountRole, type Address, type Instruction } from "@solana/kit";
 import {
+  fetchMaybeDevice,
+  findDevicePda,
+  getSubmitSignedReportInstructionAsync,
   ISOBAR_PROGRAM_ADDRESS,
   MARKET_DISCRIMINATOR,
   fetchConfig,
@@ -15,6 +18,11 @@ import {
 } from "../app/generated/isobar";
 import { clientFor, explorerTx, loadSigner } from "./lib";
 import { STATIONS, cellOf, stationReadingMilli } from "./world";
+import { deviceSign, devicePublicKey, hasDeviceKey, loadOrCreateDeviceKey } from "./device";
+import { ed25519Instruction, reportMessage } from "../app/lib/device-report";
+
+/** Relayer that pays for device-signed reports (stations themselves need no SOL to report). */
+const RELAYER_KEY = process.env.RELAYER_KEY ?? "relayer";
 
 const TICK_MS = 15_000;
 const STATUS_OPEN = 0;
@@ -66,11 +74,27 @@ async function tick() {
         if (reported.has(reporter)) continue;
         const value = await stationReadingMilli(s);
         try {
-          const ix = await getSubmitReportInstructionAsync({ owner: signers[i], market: address, value });
-          const res = await clientFor(signers[i]).sendTransaction([ix]);
+          const [devicePda] = await findDevicePda({ reporter });
+          const device = hasDeviceKey(s.key) ? await fetchMaybeDevice(cranker.rpc, devicePda) : null;
+          let sig: string;
+          let how: string;
+          if (device?.exists) {
+            // DePIN path: the device signs, the relayer submits and pays.
+            const jwk = loadOrCreateDeviceKey(s.key);
+            const msg = reportMessage(address, value);
+            const verify = ed25519Instruction(devicePublicKey(jwk), deviceSign(jwk, msg), msg);
+            const relayer = await loadSigner(RELAYER_KEY);
+            const submit = await getSubmitSignedReportInstructionAsync({ relayer, reporter, market: address, value });
+            sig = (await clientFor(relayer).sendTransaction([verify, submit])).context.signature;
+            how = "device-signed, relayed";
+          } else {
+            const ix = await getSubmitReportInstructionAsync({ owner: signers[i], market: address, value });
+            sig = (await clientFor(signers[i]).sendTransaction([ix])).context.signature;
+            how = "owner-signed";
+          }
           reported.add(reporter);
           m.reports.push({ reporter, value });
-          console.log(`  ${s.key} ${s.area}: ${(Number(value) / 1000).toFixed(2)} °C  ${explorerTx(res.context.signature)}`);
+          console.log(`  ${s.key} ${s.area}: ${(Number(value) / 1000).toFixed(2)} °C (${how})  ${explorerTx(sig)}`);
         } catch (e) {
           console.warn(`  ${s.key} report failed:`, (e as Error).message);
         }
