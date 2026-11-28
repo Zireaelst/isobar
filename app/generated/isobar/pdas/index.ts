@@ -7,6 +7,7 @@
  */
 
 export * from "./config";
+export * from "./device";
 export * from "./loan";
 export * from "./lpPosition";
 export * from "./market";

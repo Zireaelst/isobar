@@ -27,10 +27,12 @@ import {
   parseInitConfigInstruction,
   parseInitVaultInstruction,
   parsePlaceBetInstruction,
+  parseRegisterDeviceInstruction,
   parseRegisterReporterInstruction,
   parseRegisterWithLoanInstruction,
   parseResolveMarketInstruction,
   parseSubmitReportInstruction,
+  parseSubmitSignedReportInstruction,
   type ParsedAnswerRequestInstruction,
   type ParsedClaimRewardsInstruction,
   type ParsedClaimWinningsInstruction,
@@ -41,10 +43,12 @@ import {
   type ParsedInitConfigInstruction,
   type ParsedInitVaultInstruction,
   type ParsedPlaceBetInstruction,
+  type ParsedRegisterDeviceInstruction,
   type ParsedRegisterReporterInstruction,
   type ParsedRegisterWithLoanInstruction,
   type ParsedResolveMarketInstruction,
   type ParsedSubmitReportInstruction,
+  type ParsedSubmitSignedReportInstruction,
 } from "../instructions";
 
 export const ISOBAR_PROGRAM_ADDRESS =
@@ -53,6 +57,7 @@ export const ISOBAR_PROGRAM_ADDRESS =
 export enum IsobarAccount {
   Config,
   CreditVault,
+  Device,
   Loan,
   LpPosition,
   Market,
@@ -87,6 +92,17 @@ export function identifyIsobarAccount(
     )
   ) {
     return IsobarAccount.CreditVault;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([153, 248, 23, 39, 83, 45, 68, 128]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarAccount.Device;
   }
   if (
     containsBytes(
@@ -181,10 +197,12 @@ export enum IsobarInstruction {
   InitConfig,
   InitVault,
   PlaceBet,
+  RegisterDevice,
   RegisterReporter,
   RegisterWithLoan,
   ResolveMarket,
   SubmitReport,
+  SubmitSignedReport,
 }
 
 export function identifyIsobarInstruction(
@@ -305,6 +323,17 @@ export function identifyIsobarInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([210, 151, 56, 68, 22, 158, 90, 193]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarInstruction.RegisterDevice;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([32, 61, 225, 183, 151, 92, 57, 79]),
       ),
       0,
@@ -345,6 +374,17 @@ export function identifyIsobarInstruction(
   ) {
     return IsobarInstruction.SubmitReport;
   }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([70, 48, 193, 113, 127, 165, 177, 33]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarInstruction.SubmitSignedReport;
+  }
   throw new Error(
     "The provided instruction could not be identified as a isobar instruction.",
   );
@@ -384,6 +424,9 @@ export type ParsedIsobarInstruction<
       instructionType: IsobarInstruction.PlaceBet;
     } & ParsedPlaceBetInstruction<TProgram>)
   | ({
+      instructionType: IsobarInstruction.RegisterDevice;
+    } & ParsedRegisterDeviceInstruction<TProgram>)
+  | ({
       instructionType: IsobarInstruction.RegisterReporter;
     } & ParsedRegisterReporterInstruction<TProgram>)
   | ({
@@ -394,7 +437,10 @@ export type ParsedIsobarInstruction<
     } & ParsedResolveMarketInstruction<TProgram>)
   | ({
       instructionType: IsobarInstruction.SubmitReport;
-    } & ParsedSubmitReportInstruction<TProgram>);
+    } & ParsedSubmitReportInstruction<TProgram>)
+  | ({
+      instructionType: IsobarInstruction.SubmitSignedReport;
+    } & ParsedSubmitSignedReportInstruction<TProgram>);
 
 export function parseIsobarInstruction<TProgram extends string>(
   instruction: Instruction<TProgram> & InstructionWithData<ReadonlyUint8Array>,
@@ -471,6 +517,13 @@ export function parseIsobarInstruction<TProgram extends string>(
         ...parsePlaceBetInstruction(instruction),
       };
     }
+    case IsobarInstruction.RegisterDevice: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: IsobarInstruction.RegisterDevice,
+        ...parseRegisterDeviceInstruction(instruction),
+      };
+    }
     case IsobarInstruction.RegisterReporter: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -497,6 +550,13 @@ export function parseIsobarInstruction<TProgram extends string>(
       return {
         instructionType: IsobarInstruction.SubmitReport,
         ...parseSubmitReportInstruction(instruction),
+      };
+    }
+    case IsobarInstruction.SubmitSignedReport: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: IsobarInstruction.SubmitSignedReport,
+        ...parseSubmitSignedReportInstruction(instruction),
       };
     }
     default:

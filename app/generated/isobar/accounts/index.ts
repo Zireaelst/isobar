@@ -8,6 +8,7 @@
 
 export * from "./config";
 export * from "./creditVault";
+export * from "./device";
 export * from "./loan";
 export * from "./lpPosition";
 export * from "./market";

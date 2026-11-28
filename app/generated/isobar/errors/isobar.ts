@@ -76,9 +76,14 @@ export const ISOBAR_ERROR__UNAUTHORIZED = 0x178c; // 6028
 export const ISOBAR_ERROR__INVALID_SHARE = 0x178d; // 6029
 /** InvalidAmount: Amount must be greater than zero */
 export const ISOBAR_ERROR__INVALID_AMOUNT = 0x178e; // 6030
+/** MissingDeviceSignature: Expected an Ed25519 signature check right before this instruction */
+export const ISOBAR_ERROR__MISSING_DEVICE_SIGNATURE = 0x178f; // 6031
+/** BadDeviceSignature: The signature is not from this station's device key or not over this report */
+export const ISOBAR_ERROR__BAD_DEVICE_SIGNATURE = 0x1790; // 6032
 
 export type IsobarError =
   | typeof ISOBAR_ERROR__ALREADY_CLAIMED
+  | typeof ISOBAR_ERROR__BAD_DEVICE_SIGNATURE
   | typeof ISOBAR_ERROR__BETTING_CLOSED
   | typeof ISOBAR_ERROR__CLOSE_TIME_IN_PAST
   | typeof ISOBAR_ERROR__DUPLICATE_REPORT
@@ -92,6 +97,7 @@ export type IsobarError =
   | typeof ISOBAR_ERROR__INVALID_MIN_REPORTS
   | typeof ISOBAR_ERROR__INVALID_SHARE
   | typeof ISOBAR_ERROR__MARKET_NOT_OPEN
+  | typeof ISOBAR_ERROR__MISSING_DEVICE_SIGNATURE
   | typeof ISOBAR_ERROR__NOTHING_TO_CLAIM
   | typeof ISOBAR_ERROR__NOT_SETTLED
   | typeof ISOBAR_ERROR__OVERFLOW
@@ -114,6 +120,7 @@ let isobarErrorMessages: Record<IsobarError, string> | undefined;
 if (process.env.NODE_ENV !== "production") {
   isobarErrorMessages = {
     [ISOBAR_ERROR__ALREADY_CLAIMED]: `Already claimed`,
+    [ISOBAR_ERROR__BAD_DEVICE_SIGNATURE]: `The signature is not from this station's device key or not over this report`,
     [ISOBAR_ERROR__BETTING_CLOSED]: `Betting is closed for this market`,
     [ISOBAR_ERROR__CLOSE_TIME_IN_PAST]: `Close time must be in the future`,
     [ISOBAR_ERROR__DUPLICATE_REPORT]: `Reporter already reported on this market`,
@@ -127,6 +134,7 @@ if (process.env.NODE_ENV !== "production") {
     [ISOBAR_ERROR__INVALID_MIN_REPORTS]: `min_reports must be between 1 and 8`,
     [ISOBAR_ERROR__INVALID_SHARE]: `Repayment share must be between 10% and 100%`,
     [ISOBAR_ERROR__MARKET_NOT_OPEN]: `Market is not open`,
+    [ISOBAR_ERROR__MISSING_DEVICE_SIGNATURE]: `Expected an Ed25519 signature check right before this instruction`,
     [ISOBAR_ERROR__NOTHING_TO_CLAIM]: `Nothing to claim`,
     [ISOBAR_ERROR__NOT_SETTLED]: `Market is not settled`,
     [ISOBAR_ERROR__OVERFLOW]: `Arithmetic overflow`,
