@@ -9,5 +9,6 @@
 export * from "./config";
 export * from "./market";
 export * from "./reporter";
+export * from "./request";
 export * from "./rewardPool";
 export * from "./userPosition";

@@ -6,9 +6,12 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from "./answerRequest";
 export * from "./claimRewards";
 export * from "./claimWinnings";
 export * from "./createMarket";
+export * from "./createRequest";
+export * from "./finalizeRequest";
 export * from "./initConfig";
 export * from "./placeBet";
 export * from "./registerReporter";

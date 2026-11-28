@@ -17,17 +17,23 @@ import {
   type ReadonlyUint8Array,
 } from "@solana/kit";
 import {
+  parseAnswerRequestInstruction,
   parseClaimRewardsInstruction,
   parseClaimWinningsInstruction,
   parseCreateMarketInstruction,
+  parseCreateRequestInstruction,
+  parseFinalizeRequestInstruction,
   parseInitConfigInstruction,
   parsePlaceBetInstruction,
   parseRegisterReporterInstruction,
   parseResolveMarketInstruction,
   parseSubmitReportInstruction,
+  type ParsedAnswerRequestInstruction,
   type ParsedClaimRewardsInstruction,
   type ParsedClaimWinningsInstruction,
   type ParsedCreateMarketInstruction,
+  type ParsedCreateRequestInstruction,
+  type ParsedFinalizeRequestInstruction,
   type ParsedInitConfigInstruction,
   type ParsedPlaceBetInstruction,
   type ParsedRegisterReporterInstruction,
@@ -42,6 +48,7 @@ export enum IsobarAccount {
   Config,
   Market,
   Reporter,
+  Request,
   RewardPool,
   UserPosition,
 }
@@ -87,6 +94,17 @@ export function identifyIsobarAccount(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([125, 172, 150, 161, 162, 115, 39, 71]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarAccount.Request;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([134, 121, 197, 211, 133, 154, 82, 32]),
       ),
       0,
@@ -111,9 +129,12 @@ export function identifyIsobarAccount(
 }
 
 export enum IsobarInstruction {
+  AnswerRequest,
   ClaimRewards,
   ClaimWinnings,
   CreateMarket,
+  CreateRequest,
+  FinalizeRequest,
   InitConfig,
   PlaceBet,
   RegisterReporter,
@@ -125,6 +146,17 @@ export function identifyIsobarInstruction(
   instruction: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
 ): IsobarInstruction {
   const data = "data" in instruction ? instruction.data : instruction;
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([97, 50, 128, 249, 136, 215, 59, 167]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarInstruction.AnswerRequest;
+  }
   if (
     containsBytes(
       data,
@@ -157,6 +189,28 @@ export function identifyIsobarInstruction(
     )
   ) {
     return IsobarInstruction.CreateMarket;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([219, 191, 93, 237, 18, 44, 42, 84]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarInstruction.CreateRequest;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([147, 60, 211, 130, 76, 138, 43, 255]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarInstruction.FinalizeRequest;
   }
   if (
     containsBytes(
@@ -222,6 +276,9 @@ export type ParsedIsobarInstruction<
   TProgram extends string = "2wMTgambE1cqhGPUQiC4gMoPCNr25AVofUaqWehMnycy",
 > =
   | ({
+      instructionType: IsobarInstruction.AnswerRequest;
+    } & ParsedAnswerRequestInstruction<TProgram>)
+  | ({
       instructionType: IsobarInstruction.ClaimRewards;
     } & ParsedClaimRewardsInstruction<TProgram>)
   | ({
@@ -230,6 +287,12 @@ export type ParsedIsobarInstruction<
   | ({
       instructionType: IsobarInstruction.CreateMarket;
     } & ParsedCreateMarketInstruction<TProgram>)
+  | ({
+      instructionType: IsobarInstruction.CreateRequest;
+    } & ParsedCreateRequestInstruction<TProgram>)
+  | ({
+      instructionType: IsobarInstruction.FinalizeRequest;
+    } & ParsedFinalizeRequestInstruction<TProgram>)
   | ({
       instructionType: IsobarInstruction.InitConfig;
     } & ParsedInitConfigInstruction<TProgram>)
@@ -251,6 +314,13 @@ export function parseIsobarInstruction<TProgram extends string>(
 ): ParsedIsobarInstruction<TProgram> {
   const instructionType = identifyIsobarInstruction(instruction);
   switch (instructionType) {
+    case IsobarInstruction.AnswerRequest: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: IsobarInstruction.AnswerRequest,
+        ...parseAnswerRequestInstruction(instruction),
+      };
+    }
     case IsobarInstruction.ClaimRewards: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -270,6 +340,20 @@ export function parseIsobarInstruction<TProgram extends string>(
       return {
         instructionType: IsobarInstruction.CreateMarket,
         ...parseCreateMarketInstruction(instruction),
+      };
+    }
+    case IsobarInstruction.CreateRequest: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: IsobarInstruction.CreateRequest,
+        ...parseCreateRequestInstruction(instruction),
+      };
+    }
+    case IsobarInstruction.FinalizeRequest: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: IsobarInstruction.FinalizeRequest,
+        ...parseFinalizeRequestInstruction(instruction),
       };
     }
     case IsobarInstruction.InitConfig: {

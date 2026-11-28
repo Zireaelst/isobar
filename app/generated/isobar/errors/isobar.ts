@@ -56,6 +56,20 @@ export const ISOBAR_ERROR__NOTHING_TO_CLAIM = 0x1782; // 6018
 export const ISOBAR_ERROR__OVERFLOW = 0x1783; // 6019
 /** InvalidConfig: Invalid config value */
 export const ISOBAR_ERROR__INVALID_CONFIG = 0x1784; // 6020
+/** InvalidK: k must be 1, 3 or 5 */
+export const ISOBAR_ERROR__INVALID_K = 0x1785; // 6021
+/** InvalidBounty: Bounty must be greater than zero */
+export const ISOBAR_ERROR__INVALID_BOUNTY = 0x1786; // 6022
+/** RequestNotOpen: Request is not open */
+export const ISOBAR_ERROR__REQUEST_NOT_OPEN = 0x1787; // 6023
+/** RequestExpired: Request deadline has passed */
+export const ISOBAR_ERROR__REQUEST_EXPIRED = 0x1788; // 6024
+/** RequestFull: Request already has enough answers */
+export const ISOBAR_ERROR__REQUEST_FULL = 0x1789; // 6025
+/** RequestTooEarly: Not enough answers yet and the deadline has not passed */
+export const ISOBAR_ERROR__REQUEST_TOO_EARLY = 0x178a; // 6026
+/** RequesterMismatch: Requester account does not match */
+export const ISOBAR_ERROR__REQUESTER_MISMATCH = 0x178b; // 6027
 
 export type IsobarError =
   | typeof ISOBAR_ERROR__ALREADY_CLAIMED
@@ -64,7 +78,9 @@ export type IsobarError =
   | typeof ISOBAR_ERROR__DUPLICATE_REPORT
   | typeof ISOBAR_ERROR__INVALID_BET_AMOUNT
   | typeof ISOBAR_ERROR__INVALID_BINARY_VALUE
+  | typeof ISOBAR_ERROR__INVALID_BOUNTY
   | typeof ISOBAR_ERROR__INVALID_CONFIG
+  | typeof ISOBAR_ERROR__INVALID_K
   | typeof ISOBAR_ERROR__INVALID_KIND
   | typeof ISOBAR_ERROR__INVALID_MIN_REPORTS
   | typeof ISOBAR_ERROR__MARKET_NOT_OPEN
@@ -76,6 +92,11 @@ export type IsobarError =
   | typeof ISOBAR_ERROR__REPORTER_CELL_MISMATCH
   | typeof ISOBAR_ERROR__REPORTER_KIND_MISMATCH
   | typeof ISOBAR_ERROR__REPORT_WINDOW_CLOSED
+  | typeof ISOBAR_ERROR__REQUESTER_MISMATCH
+  | typeof ISOBAR_ERROR__REQUEST_EXPIRED
+  | typeof ISOBAR_ERROR__REQUEST_FULL
+  | typeof ISOBAR_ERROR__REQUEST_NOT_OPEN
+  | typeof ISOBAR_ERROR__REQUEST_TOO_EARLY
   | typeof ISOBAR_ERROR__RESOLUTION_TOO_EARLY
   | typeof ISOBAR_ERROR__STAKE_TOO_LOW
   | typeof ISOBAR_ERROR__TOO_MANY_REPORTS;
@@ -89,7 +110,9 @@ if (process.env.NODE_ENV !== "production") {
     [ISOBAR_ERROR__DUPLICATE_REPORT]: `Reporter already reported on this market`,
     [ISOBAR_ERROR__INVALID_BET_AMOUNT]: `Bet amount must be greater than zero`,
     [ISOBAR_ERROR__INVALID_BINARY_VALUE]: `Binary reports must be 0 or 1`,
+    [ISOBAR_ERROR__INVALID_BOUNTY]: `Bounty must be greater than zero`,
     [ISOBAR_ERROR__INVALID_CONFIG]: `Invalid config value`,
+    [ISOBAR_ERROR__INVALID_K]: `k must be 1, 3 or 5`,
     [ISOBAR_ERROR__INVALID_KIND]: `Invalid market kind`,
     [ISOBAR_ERROR__INVALID_MIN_REPORTS]: `min_reports must be between 1 and 8`,
     [ISOBAR_ERROR__MARKET_NOT_OPEN]: `Market is not open`,
@@ -101,6 +124,11 @@ if (process.env.NODE_ENV !== "production") {
     [ISOBAR_ERROR__REPORTER_CELL_MISMATCH]: `Reporter does not cover this market's cell`,
     [ISOBAR_ERROR__REPORTER_KIND_MISMATCH]: `Reporter kind does not match the market`,
     [ISOBAR_ERROR__REPORT_WINDOW_CLOSED]: `Reports are not accepted right now`,
+    [ISOBAR_ERROR__REQUESTER_MISMATCH]: `Requester account does not match`,
+    [ISOBAR_ERROR__REQUEST_EXPIRED]: `Request deadline has passed`,
+    [ISOBAR_ERROR__REQUEST_FULL]: `Request already has enough answers`,
+    [ISOBAR_ERROR__REQUEST_NOT_OPEN]: `Request is not open`,
+    [ISOBAR_ERROR__REQUEST_TOO_EARLY]: `Not enough answers yet and the deadline has not passed`,
     [ISOBAR_ERROR__RESOLUTION_TOO_EARLY]: `Not enough reports yet and the report window is still open`,
     [ISOBAR_ERROR__STAKE_TOO_LOW]: `Stake is below the minimum`,
     [ISOBAR_ERROR__TOO_MANY_REPORTS]: `Market already has the maximum number of reports`,
