@@ -27,6 +27,7 @@ function Balance() {
 
 const NAV = [
   { href: "/markets", label: "Markets" },
+  { href: "/stations", label: "Stations" },
   { href: "/report", label: "Report" },
   { href: "/vault", label: "Vault" },
   { href: "/network", label: "Network" },
