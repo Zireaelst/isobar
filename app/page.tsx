@@ -4,6 +4,7 @@ import Link from "next/link";
 import useSWR from "swr";
 import { IsobarField } from "./components/isobar-field";
 import { SiteHeader } from "./components/site-header";
+import { SettlementFeed } from "./components/settlement-feed";
 import { useSolanaClient } from "./lib/solana-client-context";
 import { fetchNetworkStats, formatSol } from "./lib/isobar";
 import { ISOBAR_PROGRAM_ADDRESS } from "./generated/isobar";
@@ -102,9 +103,11 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-8 px-5 py-16">
+      <SettlementFeed />
+
+      <section className="mx-auto grid max-w-6xl gap-8 border-t border-border-low px-5 py-16">
         <div className="grid gap-3">
-          <span className={label}>(02) How it works / Three layers, one network</span>
+          <span className={label}>(03) How it works / Three layers, one network</span>
           <h2 className="font-pixel-round text-3xl md:text-4xl">The world is the oracle.</h2>
         </div>
         <div className="grid border border-border md:grid-cols-3">
@@ -129,7 +132,7 @@ export default function Landing() {
 
       <section className="mx-auto grid max-w-6xl gap-6 border-t border-border-low px-5 py-16 md:grid-cols-[1fr_1fr]">
         <div className="grid content-start gap-3">
-          <span className={label}>(03) Why now</span>
+          <span className={label}>(04) Why now</span>
           <h2 className="font-pixel-round text-3xl">DePIN finally gets a buyer.</h2>
         </div>
         <div className="grid gap-4 text-muted">
