@@ -8,49 +8,78 @@ import { useSendTransaction } from "../lib/hooks/use-send-transaction";
 import { useCluster } from "./cluster-context";
 import { parseTransactionError } from "../lib/errors";
 import { KIND } from "../lib/isobar";
+import { useNow } from "../lib/hooks/use-now";
+import { Button, Chip, Label, Modal } from "./ui";
 
-/** The demo city: the H3 res-5 cell the seven London stations cover (see scripts/world.ts). */
-const CITY = { name: "London", lat: 51.4584, lon: -0.0482, cell: 0x85194ad3fffffffn };
-const DURATIONS = [5, 15, 60];
-const label = "font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground";
+/** Cities the network covers. Only London has stations on devnet; the rest show where it grows next. */
+const CITIES = [
+  { name: "London", lat: 51.4584, lon: -0.0482, cell: 0x85194ad3fffffffn, stations: 7, live: true },
+  { name: "Istanbul", lat: 41.0082, lon: 28.9784, cell: 0n, stations: 0, live: false },
+  { name: "Tokyo", lat: 35.6762, lon: 139.6503, cell: 0n, stations: 0, live: false },
+];
+const DURATIONS = [
+  { min: 5, label: "5 min" },
+  { min: 15, label: "15 min" },
+  { min: 60, label: "1 hour" },
+];
 
-export function CreateMarketForm({ onCreated }: { onCreated: () => void }) {
+function useCurrentTemp(lat: number, lon: number) {
+  const [t, setT] = useState<number | null>(null);
+  useEffect(() => {
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m`)
+      .then((r) => r.json())
+      .then((j: { current?: { temperature_2m?: number } }) => setT(j.current?.temperature_2m ?? null))
+      .catch(() => setT(null));
+  }, [lat, lon]);
+  return t;
+}
+
+export function NewMarketButton({ onCreated }: { onCreated: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>+ New market</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="New market">
+        <CreateMarketForm
+          onCreated={() => {
+            setOpen(false);
+            onCreated();
+          }}
+        />
+      </Modal>
+    </>
+  );
+}
+
+function CreateMarketForm({ onCreated }: { onCreated: () => void }) {
   const { signer, status } = useWallet();
   const { send, isSending } = useSendTransaction();
   const { getExplorerUrl } = useCluster();
-  const [now, setNow] = useState<number | null>(null);
-  const [threshold, setThreshold] = useState("");
+  const city = CITIES[0];
+  const now = useCurrentTemp(city.lat, city.lon);
+  const [above, setAbove] = useState(true);
+  const [offset, setOffset] = useState(0);
   const [minutes, setMinutes] = useState(15);
 
-  useEffect(() => {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=temperature_2m`;
-    fetch(url)
-      .then((r) => r.json())
-      .then((j: { current?: { temperature_2m?: number } }) => {
-        const t = j.current?.temperature_2m;
-        if (typeof t === "number") {
-          setNow(t);
-          setThreshold((prev) => prev || t.toFixed(1));
-        }
-      })
-      .catch(() => undefined);
-  }, []);
+  const base = now ?? 10;
+  const threshold = Math.round((base + offset) * 10) / 10;
+  const nowSec = useNow(15_000);
+  const closeAt = new Date((nowSec + minutes * 60) * 1000);
+  const hhmm = closeAt.toISOString().slice(11, 16);
+  const question = `Will ${city.name} read ${above ? "above" : "below"} ${threshold.toFixed(1)} °C at ${hhmm} UTC?`;
 
   async function create() {
     if (!signer) return toast.error("Connect a wallet first");
-    const th = Number(threshold);
-    if (!Number.isFinite(th)) return toast.error("Enter a threshold in °C");
     const closeTs = BigInt(Math.floor(Date.now() / 1000) + minutes * 60);
-    const hhmm = new Date(Number(closeTs) * 1000).toISOString().slice(11, 16);
     try {
       const ix = await getCreateMarketInstructionAsync({
         creator: signer,
         marketId: closeTs,
-        question: `Will ${CITY.name} read above ${th.toFixed(1)} °C at ${hhmm} UTC?`,
+        question,
         kind: KIND.NUMERIC,
-        cell: CITY.cell,
-        threshold: BigInt(Math.round(th * 1000)),
-        cmpGt: true,
+        cell: city.cell,
+        threshold: BigInt(Math.round(threshold * 1000)),
+        cmpGt: above,
         closeTs,
         minReports: 5,
       });
@@ -69,48 +98,102 @@ export function CreateMarketForm({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <section className="grid gap-3 border border-border bg-card p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className={label}>Open a market / {CITY.name}</span>
-        {now !== null && <span className="font-mono text-xs text-muted">Now {now.toFixed(1)} °C · Open-Meteo</span>}
-      </div>
-      <div className="flex flex-wrap items-center gap-2 font-mono text-sm">
-        <span className="text-muted">Above</span>
-        <label className="flex items-center border border-border">
-          <input
-            id="new-market-threshold"
-            type="number"
-            step="0.1"
-            value={threshold}
-            onChange={(e) => setThreshold(e.target.value)}
-            className="w-20 bg-transparent px-2 py-2 tabular-nums outline-none"
-          />
-          <span className="px-2 text-xs text-muted-foreground">°C</span>
-        </label>
-        <span className="text-muted">in</span>
-        <div className="flex border border-border">
-          {DURATIONS.map((d) => (
+    <div className="grid gap-5 p-5">
+      <div className="grid gap-2">
+        <Label>City</Label>
+        <div className="grid grid-cols-3 gap-2">
+          {CITIES.map((c) => (
             <button
-              key={d}
-              onClick={() => setMinutes(d)}
-              className={`px-3 py-2 text-xs ${minutes === d ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}
+              key={c.name}
+              disabled={!c.live}
+              className={`grid gap-0.5 px-3 py-2 text-left ${c.live ? "bg-foreground text-background" : "cursor-not-allowed border border-border text-muted-foreground"}`}
             >
-              {d < 60 ? `${d}m` : "1h"}
+              <span className="text-sm">{c.name}</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em]">{c.live ? `${c.stations} stations` : "Soon"}</span>
             </button>
           ))}
         </div>
-        <button
-          disabled={isSending || status !== "connected"}
-          onClick={create}
-          className="bg-foreground px-4 py-2 text-xs uppercase tracking-[0.14em] text-background disabled:opacity-40"
-        >
-          Open market
-        </button>
       </div>
-      <p className="font-mono text-[11px] text-muted-foreground">
-        Settles on the median of the London stations at close. On devnet the stations are simulated: they report while
-        scripts/stations.ts is running.
+
+      <div className="grid gap-2">
+        <div className="flex items-baseline justify-between">
+          <Label>Temperature</Label>
+          <span className="font-mono text-[11px] text-muted-foreground">{now === null ? "Loading Open-Meteo…" : `Now ${now.toFixed(1)} °C`}</span>
+        </div>
+        <div className="flex border border-border">
+          {[true, false].map((a) => (
+            <button
+              key={String(a)}
+              onClick={() => setAbove(a)}
+              className={`flex-1 py-2 font-mono text-xs uppercase tracking-[0.12em] ${above === a ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}
+            >
+              {a ? "Above" : "Below"}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-3">
+          <button onClick={() => setOffset((o) => Math.round((o - 0.5) * 10) / 10)} className="border border-border px-3 py-2 font-mono text-sm hover:border-muted" aria-label="Lower threshold">
+            −
+          </button>
+          <div className="grid flex-1 justify-items-center">
+            <span className="font-pixel text-4xl tabular-nums">{threshold.toFixed(1)}°</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              {offset === 0 ? "at current reading" : `${offset > 0 ? "+" : ""}${offset.toFixed(1)} vs now`}
+            </span>
+          </div>
+          <button onClick={() => setOffset((o) => Math.round((o + 0.5) * 10) / 10)} className="border border-border px-3 py-2 font-mono text-sm hover:border-muted" aria-label="Raise threshold">
+            +
+          </button>
+        </div>
+        <input
+          id="threshold-slider"
+          type="range"
+          min={-5}
+          max={5}
+          step={0.1}
+          value={offset}
+          onChange={(e) => setOffset(Number(e.target.value))}
+          className="w-full accent-[var(--signal)]"
+          aria-label="Threshold relative to current temperature"
+        />
+      </div>
+
+      <div className="grid gap-2">
+        <Label>Closes in</Label>
+        <div className="grid grid-cols-3 gap-2">
+          {DURATIONS.map((d) => (
+            <button
+              key={d.min}
+              onClick={() => setMinutes(d.min)}
+              className={`py-2 font-mono text-xs ${minutes === d.min ? "bg-foreground text-background" : "border border-border text-muted hover:text-foreground"}`}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-2 border border-border-low bg-background p-4">
+        <div className="flex gap-2">
+          <Chip>Preview</Chip>
+          <Chip>Settles on median of {city.stations} stations</Chip>
+        </div>
+        <p className="text-[15px] font-medium leading-snug">{question}</p>
+        <p className="font-mono text-[11px] text-muted-foreground">
+          Reports open at {hhmm} UTC for 10 minutes. Stations more than 1.5 °C from the median lose 10% of their stake.
+        </p>
+      </div>
+
+      {status === "connected" ? (
+        <Button size="lg" disabled={isSending || now === null} onClick={create}>
+          {isSending ? "Confirm in wallet…" : "Open market"}
+        </Button>
+      ) : (
+        <p className="border border-dashed border-border px-3 py-3 text-center font-mono text-xs text-muted">Connect a wallet (top right) to open a market</p>
+      )}
+      <p className="font-mono text-[10px] leading-relaxed text-muted-foreground">
+        Devnet demo: the London stations are simulated and report while scripts/stations.ts is running.
       </p>
-    </section>
+    </div>
   );
 }
