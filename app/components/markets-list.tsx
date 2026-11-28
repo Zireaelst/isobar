@@ -6,6 +6,7 @@ import { useSolanaClient } from "../lib/solana-client-context";
 import { useCluster } from "./cluster-context";
 import { STATUS, fetchMarkets } from "../lib/isobar";
 import { MarketCard } from "./market-card";
+import { CreateMarketForm } from "./create-market-form";
 
 type Tab = "live" | "settled";
 
@@ -21,6 +22,12 @@ export function MarketsList() {
 
   return (
     <section className="grid gap-4">
+      <CreateMarketForm
+        onCreated={() => {
+          setTab("live");
+          mutate();
+        }}
+      />
       <div className="flex items-center gap-6 border-b border-border-low font-mono text-xs uppercase tracking-[0.14em]">
         {(["live", "settled"] as const).map((t) => (
           <button
@@ -37,7 +44,7 @@ export function MarketsList() {
       {isLoading && <p className="font-mono text-sm text-muted-foreground">Reading markets from devnet…</p>}
       {!isLoading && !error && markets.length === 0 && (
         <p className="border border-dashed border-border px-4 py-8 text-center font-mono text-sm text-muted-foreground">
-          {tab === "live" ? "No live markets. Open one with scripts/create-market.ts." : "No settled markets yet."}
+          {tab === "live" ? "No live markets. Open one above." : "No settled markets yet."}
         </p>
       )}
 
