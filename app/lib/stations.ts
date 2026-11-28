@@ -8,6 +8,9 @@ export const STATION_LABELS: Record<string, { id: string; area: string }> = {
   "8Et3E1joceasa7nHxqC7JVfUmt9RiSadXwXJmBUYxnsb": { id: "ST-0005", area: "Hither Green" },
   "8ZVrL2UELtzvD6Ln1ZqJisW7E1tq3YNBTCEyuyoXR3h7": { id: "ST-0006", area: "Blackheath" },
   DztmC6khM3FNfgH2raDh1NQ786Q9NBdKKqMqFF9BVUMQ: { id: "ST-0007", area: "Greenwich" },
+  DqW1NKmxmMwcdUFjYnweaVTNZi7aN4jDQ2Cu8MW5rL87: { id: "HU-0001", area: "London" },
+  "2rBV8uXypVt21fSAEHEQbgPJ1hGD9fpGVDaGqRxgBkDJ": { id: "HU-0002", area: "London" },
+  FkrUTu1GGqvb8ro2crsa2LKfmRdfDmfYKz6c6Hhgoozk: { id: "HU-0003", area: "London" },
 };
 
 export function stationLabel(reporter: string) {
