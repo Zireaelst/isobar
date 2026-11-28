@@ -2,7 +2,7 @@ import {
   isSolanaError,
   SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
 } from "@solana/kit";
-import { getIsobarErrorMessage, type IsobarError } from "../generated/isobar";
+import { PROGRAM_ERROR_MESSAGES } from "./error-messages";
 
 // Anchor custom errors start at 6000.
 const ANCHOR_CUSTOM_ERROR_START = 6000;
@@ -15,12 +15,12 @@ export function parseTransactionError(err: unknown): string {
   }
 
   // Anchor custom program errors, anywhere in the cause chain (a preflight failure wraps them),
-  // use the Codama-generated messages. Production builds strip kit's own messages, so this matters.
+  // map to the IDL's messages. Production builds strip kit's own messages, so this matters.
   for (let e: unknown = err; e instanceof Error; e = e.cause) {
     if (isSolanaError(e, SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM) && typeof e.context?.code === "number") {
       const code = e.context.code;
       if (code >= ANCHOR_CUSTOM_ERROR_START && code < ANCHOR_CUSTOM_ERROR_END) {
-        return getIsobarErrorMessage(code as IsobarError);
+        return PROGRAM_ERROR_MESSAGES[code] ?? `Program error ${code}`;
       }
     }
   }
