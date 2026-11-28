@@ -1,0 +1,448 @@
+<title>Dev3pack Hackathon Rehberi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: tek kolon "saha defteri" — üstte ödül özeti, sonra track kartları, kesişim matrisi, kaynak listesi, fikirler */
+:root {
+  --bg: #F5F7FB;
+  --surface: #FFFFFF;
+  --ink: #141A2A;
+  --muted: #5A6377;
+  --line: #DCE1EC;
+  --accent: #2346C9;
+  --accent-soft: #E6EBFB;
+  --warm: #B5531B;
+  --warm-soft: #FBEDE3;
+  --ok: #1E7A4E;
+  --ok-soft: #E2F3EA;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E121C; --surface: #161C2A; --ink: #E7EBF5; --muted: #98A2B8; --line: #283147;
+  --accent: #8FA6FF; --accent-soft: #1C2647; --warm: #F0A06A; --warm-soft: #3A2416;
+  --ok: #6FD3A0; --ok-soft: #14301F; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0E121C; --surface: #161C2A; --ink: #E7EBF5; --muted: #98A2B8; --line: #283147;
+  --accent: #8FA6FF; --accent-soft: #1C2647; --warm: #F0A06A; --warm-soft: #3A2416;
+  --ok: #6FD3A0; --ok-soft: #14301F; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.1rem; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+section { display: grid; gap: 18px; margin-top: 56px; }
+.lede { color: var(--muted); max-width: 65ch; }
+
+header { display: grid; gap: 14px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+nav a { font-size: 0.85rem; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--ink); background: var(--surface); }
+nav a:hover { border-color: var(--accent); color: var(--accent); }
+
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 18px; }
+.totals div { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; }
+.totals b { font-family: var(--f-display); font-size: 1.5rem; }
+.totals span { color: var(--muted); font-size: 0.85rem; }
+
+.tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.track { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.track.main { border-color: var(--accent); grid-column: 1 / -1; }
+.track-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.prize { font-family: var(--f-mono); font-size: 0.9rem; color: var(--accent); font-weight: 500; }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+.tag.warm { background: var(--warm-soft); color: var(--warm); }
+.track ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.track .label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.88rem; }
+.podium { display: flex; gap: 8px; flex-wrap: wrap; font-family: var(--f-mono); font-size: 0.82rem; }
+.podium span { padding: 3px 8px; border: 1px solid var(--line); border-radius: 4px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.missing { font-size: 0.85rem; color: var(--warm); }
+
+.tips { background: var(--warm-soft); border-radius: 10px; padding: 18px 20px; display: grid; gap: 8px; }
+.tips ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 0.88rem; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+td.y { color: var(--ok); font-weight: 600; }
+td.m { color: var(--warm); }
+td.n { color: var(--muted); }
+
+.res { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.res-group { display: grid; gap: 8px; align-content: start; }
+.res-group ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.res-group li { padding: 8px 0; border-top: 1px solid var(--line); display: grid; gap: 1px; }
+.res-group li span { color: var(--muted); font-size: 0.85rem; }
+
+.ideas { display: grid; gap: 14px; }
+.idea { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 10px; }
+.idea.pick { border: 2px solid var(--accent); }
+.idea .why { color: var(--muted); max-width: 70ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font-size: 0.78rem; padding: 2px 8px; border-radius: 4px; background: var(--ok-soft); color: var(--ok); font-family: var(--f-mono); }
+
+.checklist { display: grid; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.checklist li::before { content: ""; flex: none; width: 14px; height: 14px; margin-top: 4px; border: 1.5px solid var(--muted); border-radius: 3px; }
+footer { margin-top: 64px; color: var(--muted); font-size: 0.82rem; }
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Dev3pack Hackathon · Solana · Türkiye Build Station</span>
+  <h1>Hackathon rehberi: track'ler, şartlar ve kaynaklar</h1>
+  <p class="lede">Dashboard'daki her şey tek sayfada: ödül havuzu ve şartlar, Colosseum'daki geçmiş kazananların verisi, kaynak listesi ve araştırmaya dayanan fikir adayları.</p>
+  <nav>
+    <a href="#tracks">Track'ler</a><a href="#stack">Colosseum verisi</a><a href="#resources">Kaynaklar</a><a href="#ideas">Proje</a><a href="#submit">Teslim listesi</a>
+  </nav>
+  <div class="totals">
+    <div><b class="mono">$5,000</b><span>Solana Best App Overall (ana ödül)</span></div>
+    <div><b class="mono">500 USDC</b><span>Dev3pack Türkiye Local Track (top 1)</span></div>
+    <div><b class="mono">$500 + $500</b><span>Pollar ve Byte nakit ödülleri</span></div>
+    <div><b class="mono">~$2.1k/kişi</b><span>Firecrawl + ElevenLabs kredi ödülleri</span></div>
+  </div>
+</header>
+
+<section id="tracks">
+  <span class="eyebrow">Global track'ler</span>
+  <h2>Track'ler ve şartları</h2>
+  <div class="tracks">
+
+    <article class="track main">
+      <div class="track-head"><h3>Solana: Best App Overall</h3><span class="prize">$5,000 USDC</span></div>
+      <div class="podium"><span>1. 2500</span><span>2. 1500</span><span>3. 1000</span></div>
+      <p>Her türlü uygulama: ödeme, DeFi, mobil, diğer. İnsanların dijital dünyada etkileşme, işlem yapma veya iş birliği yapma biçimini yeniden düşünen açık kaynak bir Solana projesi.</p>
+      <div class="cols">
+        <div>
+          <div class="label">Şartlar</div>
+          <ul>
+            <li>Proje adı ve kısa açıklama</li>
+            <li><b>Rust ile yazılmış özgün bir Solana programı</b> (Anchor, Quasar, Pinocchio veya vanilla), en az devnet'e deploy edilmiş</li>
+            <li>Program adresleri README'de</li>
+            <li>Public GitHub repo: README + kurulum adımları</li>
+            <li>Demo videosu (3 dakikadan kısa) ve canlı demo linki</li>
+          </ul>
+        </div>
+        <div>
+          <div class="label">Bonus</div>
+          <ul><li>Solana kütüphane ve SDK'larının tutarlı, ciddi kullanımı</li></ul>
+          <div class="label" style="margin-top:12px">Alt ödüller</div>
+          <ul>
+            <li><b>Best DeFi App</b>: 250 USDC. Ödeme, stablecoin, trading araçları, lending, RWA, composability</li>
+            <li><b>Best Agentic App</b>: 250 USDC. Cüzdanlı ajanlar, doğal dil ile işlem, işlem güvenliği, makine ödemeleri, doğrulanabilir AI</li>
+          </ul>
+        </div>
+      </div>
+      <div class="links"><a href="https://solana.com/developers">Docs</a><a href="https://solana.com/request-for-startups">Request for startups</a><a href="https://solana.com/docs/intro/installation">Kurulum</a><a href="https://faucet.solana.com/">Devnet faucet</a><a href="https://solana.com/developers/templates">Şablonlar</a><a href="https://solana.com/fr/skills">Agent skills</a><a href="https://solana.ai/">Solana AI docs</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track-head"><h3>Firecrawl</h3><span class="tag">AI</span></div>
+      <span class="prize">3 ay Growth plan · $1,197/kişi</span>
+      <p>AI ajanları için bilgi altyapısı. Alexandria, yüzlerce veri sağlayıcıyı, özel indeksleri ve canlı web'i tek API, MCP veya CLI altında topluyor.</p>
+      <div class="label">Şart</div>
+      <ul><li>Firecrawl ve/veya Alexandria ürüne veya iş akışına entegre</li></ul>
+      <div class="label">Fikir yönleri</div>
+      <ul><li>Scraping ve yapılandırılmış veri çıkarma</li><li>AI araştırma ajanları</li><li>Sayfa değişikliği izleme</li><li>URL/PDF'i temiz veriye çevirme, canlı RAG</li></ul>
+      <div class="links"><a href="https://docs.firecrawl.dev/introduction">Docs</a><a href="https://alexandria.firecrawl.dev/">Alexandria</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track-head"><h3>ElevenLabs</h3><span class="tag">AI</span></div>
+      <span class="prize">3 ay Scale tier · $897/kişi</span>
+      <p>Ses platformu. Entegrasyon yolları: metinden konuşma (32 dil), konuşmadan metin, müzik, ses efekti, dublaj, ses klonlama, ElevenAgents (sesli/sohbet ajanları).</p>
+      <div class="label">Şart</div>
+      <ul><li>Belirtilen API'lerden en az biriyle anlamlı entegrasyon</li></ul>
+      <div class="links"><a href="https://docs.google.com/document/d/1mCh5MtOzBw0aJpurQVUmIVFfPMAHW3MjNemE-LNiMto/edit?tab=t.0">Hacker guide</a><a href="https://elevenlabs.io/docs/eleven-agents/quickstart">Quickstart</a><a href="https://elevenlabs.io/docs/api-reference/introduction">API docs</a><a href="https://elevenlabs.io/docs/eleven-agents/overview">ElevenAgents</a><a href="https://showcase.elevenlabs.io/">Showcase</a><a href="https://www.youtube.com/watch?v=S143_JtCtV8">Kredi alma videosu</a><a href="https://discord.com/invite/VnBvbbcdEC">Discord (kredi)</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track-head"><h3>Pollar</h3><span class="tag">Payments</span></div>
+      <span class="prize">$500 · 1. 350 · 2. 150</span>
+      <p>Uygulamalar için ödeme katmanı: tek SDK ile cüzdan, sosyal login, sponsorlu ücret, stablecoin gönder/al, yerel ödeme rampaları. Stellar ve Solana.</p>
+      <div class="label">Şartlar</div>
+      <ul><li>Proje adı ve kısa açıklama</li><li>Public GitHub repo</li><li>README: ürün fikri, kullanıcı akışı, Pollar nasıl entegre</li><li>Demo videosu en fazla <b>2 dakika</b></li></ul>
+      <div class="label">Entegrasyon</div>
+      <ul><li><span class="mono">@pollar/core</span>, <span class="mono">@pollar/react</span>, <span class="mono">@pollar/react-native</span></li><li>MCP Gateway: <span class="mono">mcp.api.pollar.xyz/mcp</span></li></ul>
+      <div class="links"><a href="https://docs.pollar.xyz/">Docs</a><a href="https://github.com/pollar-xyz/pollar">SDK GitHub</a><a href="https://docs.pollar.xyz/docs/sdk-reference/mcp-gateway">MCP Gateway</a><a href="https://dashboard.pollar.xyz/">Dashboard</a><a href="https://t.me/+UNn4rRkjk1Q2YjI5">Builder desteği (Telegram)</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track-head"><h3>Byte</h3><span class="tag">Gaming</span></div>
+      <span class="prize">$500 · 1. 300 · 2. 100 · 3. 100</span>
+      <p>Byte, oyunları canlı yayında oynayıp anlatan 3D avatar bir AI yayıncı. Ajanların oynayabileceği bir oyun yapıp tek bir spec dokümanıyla Byte'a bağlıyorsun.</p>
+      <div class="label">Şartlar</div>
+      <ul><li>HTTP ile oynanır, public https URL (localhost olmaz)</li><li>Her yanıt tüm oyun durumunu JSON olarak döner</li><li>Kapalı listeden ayrık hamleler (mouse/refleks yok)</li><li>Oyun tek API çağrısıyla başlar, bitiş durumda görünür</li><li>Byte'ta "My games" altında spec ile yüklenmiş ve tam bir run tamamlanmış</li><li>Public repo + Byte'ın oynadığı kısa video</li></ul>
+      <div class="label">Jüri</div>
+      <ul><li>İzlemesi keyifli mi, ajan ne kadar iyi oynuyor, Solana entegrasyonu, özgünlük, cila</li><li>Bonus: Solana Mobile Seeker'da bağımsız oynanabilir olması</li></ul>
+      <div class="links"><a href="https://app.bytearena.fun/api/game-spec">Tam spec</a><a href="https://app.bytearena.fun/games/new">Oyun yükle</a><a href="https://app.bytearena.fun/">Arena</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track-head"><h3>Solana Mobile</h3><span class="tag">Consumer</span></div>
+      <span class="prize">$500/kişi değerinde</span>
+      <p class="missing">Detay sayfası yapıştırılmadı. Prize tracks sayfasından şartları ekle.</p>
+      <div class="links"><a href="https://x.com/RadiantsDAO/status/2049549104175268000">Geçmiş kazananlar</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track-head"><h3>Supabase</h3><span class="tag">Other</span></div>
+      <span class="prize">$100/kişi değerinde</span>
+      <p class="missing">Detay sayfası yapıştırılmadı. Büyük ihtimalle backend olarak Supabase kullanmak yeterli; şartı kontrol et.</p>
+    </article>
+
+    <article class="track">
+      <div class="track-head"><h3>Dev3pack Türkiye</h3><span class="tag warm">Local</span></div>
+      <span class="prize">500 USDC · top 1</span>
+      <p>Türkiye Build Station'a özel. Aynı proje global track'lerle birlikte bu ödüle de girer. Yerel bir problemi çözmek burada ciddi avantaj.</p>
+      <p class="label">Diğer Build Station ödülleri</p>
+      <p style="font-size:0.85rem;color:var(--muted)">Vonage kredileri ve Elgato Stream Deck+ çekilişi (İspanyolca hub), Coco Wallet (Venezuela), Superteam Vietnam 1000 USDC, Superteam Malaysia ve diğer ülke local track'leri 500 USDC. Bunlar kendi ülkelerine özel.</p>
+    </article>
+
+  </div>
+
+  <div class="tips">
+    <h3>Birden fazla ödüle girmek için notlar</h3>
+    <ul>
+      <li><b>Tek video, iki şart:</b> Solana 3 dakikadan kısa, Pollar en fazla 2 dakika istiyor. 2 dakikalık tek video ikisini de karşılar.</li>
+      <li><b>Rust programı zorunlu:</b> $5k ana ödül için kendi Anchor/Pinocchio programın olmalı. Sadece frontend + SDK yetmez.</li>
+      <li><b>Zorla entegrasyon zarar verir:</b> jüri, her sponsoru "eklemiş olmak için" eklenmiş projeleri fark eder. Fikre doğal oturan 2–3 sponsor seç.</li>
+      <li><b>Kredi ödülleri kişi başı:</b> Firecrawl ve ElevenLabs ödülleri takım üyesi başına veriliyor.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="stack">
+  <span class="eyebrow">Colosseum Copilot verisi · 11.259 proje, 180 kazanan</span>
+  <h2>Hangi alanlar kazanıyor</h2>
+  <p class="lede">Colosseum'un 2024–2026 arasındaki altı hackathonundaki projeler kategoriye göre. Kazanma oranı = o kategoride ödül alan proje / toplam proje. Mansiyonlar kazanan sayılmadı. Crypto World's Fair (Eylül 2026, 2.973 proje) henüz sonuçlanmadığı için kazananı yok.</p>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Kategori</th><th>Kazanan / proje</th><th>Oran</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td><b>DePIN</b></td><td class="mono">17 / 192</td><td class="y mono">8.9%</td><td>En yüksek oran. Kısmen eski hackathonlardaki ayrı DePIN track'inden geliyor. Frontier şampiyonu CrowdBrain de fiziksel dünya + kullanıcı ağı modeli.</td></tr>
+        <tr><td><b>Türevler ve perps</b></td><td class="mono">7 / 85</td><td class="y mono">8.2%</td><td>Az proje, yüksek oran. Kazananlar perps'i oyunlaştıran tüketici uygulamaları (Rekt, toaster.trade).</td></tr>
+        <tr><td><b>Trading ve likidite</b></td><td class="mono">7 / 122</td><td class="y mono">5.7%</td><td>Dropset (zincir üstü forex) Frontier'da kazandı.</td></tr>
+        <tr><td><b>Lending ve kredi</b></td><td class="mono">9 / 188</td><td class="y mono">4.8%</td><td>Son iki hackathonda 6 kazanan. attn.markets (gelir akışını tokenize edip kredi) Cypherpunk'ta 1. oldu.</td></tr>
+        <tr><td><b>Tahmin piyasaları</b></td><td class="mono">10 / 275</td><td class="mono">3.6%</td><td>Son iki hackathonun en çok kazanan kategorisi (7). Kazananlar yeni bir mekanizma getiriyor: gizli sinyal, sürü davranışını engelleme, aggregator.</td></tr>
+        <tr><td>Ajan ödemeleri</td><td class="mono">4 / 155</td><td class="m mono">2.6%</td><td>Hype yüksek, oran düşük.</td></tr>
+        <tr><td>AI cüzdan copilot'ları</td><td class="mono">2 / 160</td><td class="m mono">1.2%</td><td>Kalabalık.</td></tr>
+        <tr><td>Ajan cüzdanı ve harcama limiti</td><td class="mono">1 / 150</td><td class="m mono">0.7%</td><td>Kalabalık, neredeyse hiç kazanan yok.</td></tr>
+        <tr><td>Doğrulanabilir kayıt ve provenance</td><td class="mono">0 / 175</td><td class="n mono">0%</td><td>Önceki "Kanıt" fikri bu kategoride. Elendi.</td></tr>
+        <tr><td>Sosyal ve mesajlaşma</td><td class="mono">0 / 257</td><td class="n mono">0%</td><td>Hiç kazanan yok.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tips">
+    <h3>Kazananların ortak noktası</h3>
+    <ul>
+      <li><b>Yeni bir mekanizma:</b> attn.markets gelir akışını kredi teminatına çevirdi. Pythia, Arcium MPC ile tahmin piyasasında sürü davranışını engelledi. Bench, sinyalleri sadece piyasayı kurana gösterdi.</li>
+      <li><b>Belirli bir koridor veya kullanıcı:</b> Credible Finance sadece ABD–Hindistan koridoruna, KinnectFi sadece Filipinli diasporaya odaklandı.</li>
+      <li><b>Karmaşık şeyi basit tüketici deneyimine çevirmek:</b> Rekt ve toaster.trade perps'i mobil oyuna çevirdi.</li>
+      <li><b>Fiziksel dünyayla bağ:</b> CrowdBrain (robot teleoperasyonu), Solana ATM (fiziksel kiosk), MeshMap (telefonla LiDAR tarama).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="resources">
+  <span class="eyebrow">Dashboard → Resources</span>
+  <h2>Kaynaklar</h2>
+  <div class="res">
+    <div class="res-group">
+      <h3>AI ile geliştirme</h3>
+      <ul>
+        <li><a href="https://solana.com/developers">Solana developer resources</a><span>Resmi geliştirici portalı</span></li>
+        <li><a href="https://trynoah.ai">Solana Vibe Coding Checklist (NoahAI)</a><span>İlk Solana projesini A'dan Z'ye</span></li>
+        <li><a href="https://solanaskills.com">Solana Skills by SendAI</a><span>Ajan skill dizini</span></li>
+        <li><a href="https://solana.com/skills">Agent Skills — Solana</a><span>Resmi skill kataloğu</span></li>
+        <li><a href="https://github.com/solana-foundation/solana-dev-skill">Solana Dev Skill</a><span>Resmi geliştirici skill'i (GitHub)</span></li>
+        <li><a href="https://solana.new">solana.new</a><span>100+ hazır skill, MCP ve CLI ile kripto uygulaması</span></li>
+        <li><a href="https://github.com/solana-foundation/awesome-solana-ai">Awesome Solana AI</a><span>AI araçları listesi</span></li>
+      </ul>
+    </div>
+    <div class="res-group">
+      <h3>Fikir doğrulama</h3>
+      <ul>
+        <li><a href="https://colosseum.com/copilot">Colosseum Copilot</a><span>Fikri 5,400+ hackathon projesine karşı test et</span></li>
+        <li><a href="https://colosseum.com/arena/projects/explore?hackathonId=7&seed=8a5c22e7194608ef">Colosseum Agent Hackathon projeleri</a><span>Ajan projelerinden ilham</span></li>
+        <li><a href="https://ideas.sendai.fun">SendAI Ideas</a><span>Hackathon'a hazır fikirler</span></li>
+        <li><a href="https://x.com/RadiantsDAO/status/2049549104175268000">Solana Mobile geçmiş kazananlar</a><span>RadiantsDAO X thread'i</span></li>
+        <li><a href="https://solana.com/request-for-startups">Request for startups</a><span>Solana'nın aradığı ürün alanları</span></li>
+      </ul>
+    </div>
+    <div class="res-group">
+      <h3>Temel geliştirme</h3>
+      <ul>
+        <li><a href="https://solana.com/docs/intro/quick-start">Solana Quick Start</a><span>Hesaplar, işlemler, programlar, PDA, CPI</span></li>
+        <li><a href="https://solana.com/docs/intro/installation">Ortam kurulumu</a><span>Resmi kurulum rehberi</span></li>
+        <li><a href="https://beta.solpg.io">Solana Playground</a><span>Tarayıcıda yaz ve deploy et</span></li>
+        <li><a href="https://github.com/solana-foundation/create-solana-dapp">create-solana-dapp</a><span>Tek komutla iskelet</span></li>
+        <li><a href="https://solana.com/developers/templates">Developer templates</a><span>Resmi başlangıç şablonları</span></li>
+        <li><a href="https://github.com/solana-foundation/solana-web3.js">Solana Web3.js</a><span>Resmi JS kütüphanesi</span></li>
+        <li><a href="https://www.youtube.com/watch?v=2pcm7ICRJKU">Developer Bootcamp 2026</a><span>Full-stack video kursu</span></li>
+        <li><a href="https://superteam.fun/build/developer-tools">Superteam developer stack</a><span>Araç listesi</span></li>
+        <li><a href="https://github.com/StockpileLabs/awesome-solana-oss">Awesome Solana OSS</a><span>Açık kaynak projeler</span></li>
+        <li><a href="https://faucet.solana.com/">Devnet faucet</a><span>Test SOL</span></li>
+      </ul>
+    </div>
+    <div class="res-group">
+      <h3>Cüzdan ve ödeme</h3>
+      <ul>
+        <li><a href="https://docs.phantom.com/phantom-connect">Phantom Connect</a><span>Önerilen cüzdan entegrasyonu</span></li>
+        <li><a href="https://docs.privy.io/welcome">Privy</a><span>Gömülü cüzdanlar</span></li>
+        <li><a href="https://build.onswig.com">Swig</a><span>Programlanabilir akıllı cüzdanlar</span></li>
+        <li><a href="https://pay.sh">pay.sh</a><span>Ajanların API'lere tek satırla ödeme yapması</span></li>
+        <li><a href="https://solana.com/x402">x402 on Solana</a><span>API ve ajanlar için internet-native ödemeler</span></li>
+        <li><a href="https://docs.pollar.xyz/">Pollar</a><span>Cüzdan + yerel rampa + stablecoin (sponsor)</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="ideas">
+  <span class="eyebrow">Birleşik proje · çalışma adı: Fieldmark</span>
+  <h2>Fiziksel dünya için tahmin piyasası protokolü</h2>
+  <p class="lede">Tek cümle: fiziksel dünyada olan her şey üzerine piyasa aç; sonucu makine sensörleri ve insanlar belirlesin; bu işi yapan herkes ücret kazansın ve gelecekteki kazancıyla finanse edilsin. Üç fikir aynı ağın üç katmanı oluyor. Hepsinin merkezinde tek bir nesne var: <b>Reporter</b> (raportör), yani gerçeği bildiren bir sensör ya da insan.</p>
+
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Katman</th><th>Ne yapar</th><th>Kim kullanır</th><th>Önceki fikir</th></tr></thead>
+      <tbody>
+        <tr><td><b>Piyasa</b> (çekirdek)</td><td>Saatlik/günlük EVET-HAYIR piyasaları: "Saat 14:00'te Londra 15°C'yi geçer mi?", "Bu akşam stadyumun önünde 1.000 kişiden fazla olacak mı?"</td><td>Trader'lar, risk korumak isteyenler, AI ajanları</td><td>Sensör Piyasaları</td></tr>
+        <tr><td><b>Gerçek</b> (oracle ağı)</td><td>İki tür raportör. Sensörler sayısal ölçüm verir (sıcaklık, yağış, hava kalitesi). İnsanlar telefonla fotoğraf ve konumla cevap verir (açık mı, kuyruk var mı, oldu mu). Hepsi stake yatırır; çoğunluktan sapan cezalandırılır.</td><td>Sensör sahipleri, telefonlu insanlar</td><td>Ajanların gözü</td></tr>
+        <tr><td><b>Sermaye</b></td><td>Likidite sağlayanlar bir kasaya USDC koyar. Yeni raportörün stake'ini veya cihazını finanse eder. Raportörün piyasa ücretlerinden kazandığının bir yüzdesi borç bitene kadar otomatik kasaya akar.</td><td>LP'ler, yeni raportörler</td><td>DePIN gelir finansmanı</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <pre class="mermaid">
+flowchart LR
+  A[AI ajanı / kullanıcı] -->|piyasa açar, işlem yapar| M[Piyasa]
+  A -->|soru sorar, ödül koyar| R[Doğrulama isteği]
+  M -->|sonuç ister| O{Oracle ağı}
+  R --> O
+  S[Sensör raportörleri] -->|imzalı ölçüm| O
+  H[İnsan raportörler] -->|foto + konum| O
+  O -->|medyan / çoğunluk| M
+  M -->|ücret payı| S
+  M -->|ücret payı| H
+  V[Kredi kasası - LP] -->|stake / cihaz finansmanı| S
+  V --> H
+  S -->|kazancın yüzdesi| V
+  H -->|kazancın yüzdesi| V
+  </pre>
+
+  <div class="tips">
+    <h3>Neden "masterpiece" anlatısı tutuyor</h3>
+    <ul>
+      <li><b>Kendi kendini besleyen döngü:</b> daha çok piyasa → raportörlere daha çok ücret → finansman daha güvenli → daha çok raportör → daha çok şehir ve soru türü → daha çok piyasa.</li>
+      <li><b>DePIN'in eksik talep tarafını çözüyor:</b> veri toplayan ağlar alıcı bulamıyor; burada her piyasa veri alıcısı.</li>
+      <li><b>Pazar kanıtı var:</b> Kalshi'nin hava piyasaları 2026'nın ilk yedi ayında 564M$ hacim yaptı ama sadece ABD şehirleri için. Bu protokol her şehre ve her fiziksel soruya açılıyor.</li>
+      <li><b>Ajanlar birinci sınıf kullanıcı:</b> ajan piyasa açar, likidite sağlar ve tek seferlik doğrulama satın alır. Aynı oracle ağı ikisine de hizmet eder.</li>
+    </ul>
+  </div>
+
+  <h3>Rust programı: hesaplar</h3>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Hesap (PDA)</th><th>Alanlar</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">Reporter</td><td>owner, tür (Sensor / Human), konum hücresi, stake, itibar, birikmiş ödül, bağlı kredi</td></tr>
+        <tr><td class="mono">Market</td><td>soru, tür (Sayısal: ölçüm + eşik / Evet-Hayır), hücre, kapanış ve çözüm zamanı, EVET ve HAYIR havuzu, ücret, min. rapor sayısı, durum, sonuç</td></tr>
+        <tr><td class="mono">Position</td><td>market, kullanıcı, EVET miktarı, HAYIR miktarı, ödendi mi</td></tr>
+        <tr><td class="mono">Report</td><td>hedef (market veya istek), raportör, değer, kanıt hash'i, zaman</td></tr>
+        <tr><td class="mono">Request</td><td>isteyen (ajan), soru, hücre, ödül, gereken cevap sayısı k, süre, durum</td></tr>
+        <tr><td class="mono">CreditVault</td><td>toplam LP mevduatı, dağıtılmış kredi, geri ödenen</td></tr>
+        <tr><td class="mono">Loan</td><td>raportör, anapara, geri ödenen, kesinti oranı (bps)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="lede"><b>Instruction'lar:</b> <span class="mono">register_reporter, stake, create_market, buy, submit_report, resolve_market, claim, create_request, answer_request, finalize_request, deposit_lp, open_loan, claim_rewards</span>. Kredinin geri ödemesi ayrı bir adım değil: <span class="mono">claim_rewards</span> raportörün ödülünü çekerken kesinti oranını otomatik olarak kasaya yönlendiriyor. Çözüm kuralı: sayısal piyasada en az k raporun medyanı; evet-hayırda k-of-n çoğunluk; medyandan veya çoğunluktan sapanın stake'inden kesilip doğru raportörlere dağıtılıyor.</p>
+
+  <h3>48 saat kapsamı</h3>
+  <div class="cols">
+    <div>
+      <div class="label">Tam çalışacak</div>
+      <ul>
+        <li>Sayısal hava piyasaları: aç, al, raporla, çöz, öde</li>
+        <li>5–6 sanal sensör istasyonu (açık hava verisiyle)</li>
+        <li>İnsan raportör: telefondan fotoğraf + konumla cevap</li>
+        <li>Ajan: piyasa açan ve doğrulama isteyen bir script</li>
+        <li>Kredi: LP mevduatı, stake kredisi, ödülden otomatik kesinti</li>
+        <li>Devnet deploy</li>
+      </ul>
+    </div>
+    <div>
+      <div class="label">Demo'da sınırlı veya sonraya</div>
+      <ul>
+        <li>LMSR fiyatlama (önce parimutuel havuz)</li>
+        <li>Gerçek donanım istasyonu (bonus: telefon sensörü veya ESP32)</li>
+        <li>Fotoğraf doğrulamada AI kontrolü (bonus)</li>
+        <li>Kredi faizi ve temerrüt yönetimi (basit sabit oran)</li>
+        <li>Sybil direnci (sonraki sürüm: cihaz kimliği)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>İki gecelik plan</h3>
+  <ul class="checklist">
+    <li><b>Gece 1, 0–6. saat:</b> Anchor iskeleti, Reporter + Market + Position + buy</li>
+    <li><b>Gece 1, 6–12. saat:</b> Report + resolve (medyan, slashing) + claim; LiteSVM testleri</li>
+    <li><b>Gün, 12–20. saat:</b> sensör simülatörü, Request modülü, CreditVault + Loan + claim_rewards kesintisi</li>
+    <li><b>Gece 2, 20–32. saat:</b> Next.js arayüz (piyasa listesi, işlem, canlı çözüm), mobil raportör sayfası, devnet deploy</li>
+    <li><b>Gece 2, 32–40. saat:</b> ajan script'i (piyasa açar, likidite verir, doğrulama ister), uçtan uca prova</li>
+    <li><b>Son 8 saat:</b> README (program adresleri, mimari), 2 dakikalık demo videosu, teslim</li>
+  </ul>
+
+  <div class="tips">
+    <h3>2 dakikalık demo akışı</h3>
+    <ul>
+      <li><b>0:00</b> Sorun: Kalshi'nin hava piyasaları patlıyor ama sadece ABD'de; DePIN ağlarının verisine alıcı yok.</li>
+      <li><b>0:20</b> Ajan "Londra'da 14:00'te 15°C üstü" piyasasını açar ve likidite koyar; kullanıcı EVET alır.</li>
+      <li><b>0:50</b> Saat dolunca 6 istasyon rapor verir, biri yanlış; program medyanla çözer, yanlışın stake'i kesilir.</li>
+      <li><b>1:15</b> Ajan "bu kafe şu an açık mı?" diye sorar; iki telefon fotoğrafla cevaplar, ödül dağılır.</li>
+      <li><b>1:35</b> Yeni bir raportör kasadan stake kredisi alır; ilk ücretinden kesinti otomatik kasaya gider.</li>
+      <li><b>1:50</b> Döngü şeması ve devnet adresleri.</li>
+    </ul>
+  </div>
+
+  <div class="label">Riskler</div>
+  <ul>
+    <li><b>Kapsam:</b> üç katman 48 saat için ağır. Piyasa katmanı mutlaka bitmeli; diğer ikisi ince ama çalışır olmalı.</li>
+    <li><b>Manipülasyon:</b> raportör kendi çözdüğü piyasada işlem yapabilir. k-of-n + slashing caydırır ama engellemez.</li>
+    <li><b>Likidite:</b> parimutuel havuzlar sığ; ajan market-maker bu yüzden demo'nun parçası.</li>
+    <li><b>Benzer projeler:</b> insan doğrulama tarafında Crypto World's Fair'de 7+, DePIN finansmanında 2+ proje var. Fark birleşik ağın kendisi.</li>
+  </ul>
+</section>
+
+<section id="submit">
+  <span class="eyebrow">Teslimden önce</span>
+  <h2>Teslim listesi</h2>
+  <ul class="checklist">
+    <li>Proje adı ve tek cümlelik açıklama</li>
+    <li>Rust programı devnet'te deploy edildi, adres README'de</li>
+    <li>Public GitHub repo: README, kurulum adımları, mimari şeması</li>
+    <li>README'de her sponsor için "nasıl entegre ettik" bölümü (Pollar bunu açıkça istiyor)</li>
+    <li>Canlı demo linki (public https)</li>
+    <li>Demo videosu en fazla 2 dakika</li>
+    <li>Byte'a giriyorsan: spec dokümanı yüklendi ve tam bir run tamamlandı</li>
+    <li>Dev3pack panelinde "Submit project" formu dolduruldu, takım eklendi</li>
+  </ul>
+</section>
+
+<footer>Kaynaklar: Dev3pack hackathon dashboard'u; Colosseum Copilot verisi (28 Kasım 2026'da çekildi); Colosseum Frontier kazananlar yazısı. Solana Mobile ve Supabase track detayları eksik.</footer>
+</div>

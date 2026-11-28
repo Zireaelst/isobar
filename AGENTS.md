@@ -1,0 +1,113 @@
+# Isobar — project and brand context
+
+> TR özet: Dev3pack Solana hackathonu için DePIN tabanlı tahmin piyasası projesi. İsim kesinleşti: **isobar** (wordmark küçük harf). Bu dosya Codex / diğer kod ajanlarının projeyi ve brand kit'i aynı şekilde anlaması için yazıldı.
+
+## 1. What we are building
+
+**Isobar is a prediction-market protocol for the physical world, on Solana.**
+Markets are opened on things that happen in the real world ("Will London read above 15.0°C at 14:00 UTC?", "Is this café open right now?"). They resolve from a quorum of *reporters* — sensors and people who staked on telling the truth. Reporters earn a share of market fees, and new reporters can finance their stake from a credit vault that is repaid automatically from those fees.
+
+Three layers, one network. The central object is the **Reporter**.
+
+| Layer | What it does | Users |
+|---|---|---|
+| Market (core, must ship) | Hourly/daily binary markets on physical-world questions. Parimutuel YES/NO pools for the hackathon (LMSR later). | Traders, hedgers, AI agents |
+| Truth (oracle network) | Sensor reporters submit signed numeric readings; human reporters answer with photo + location. Numeric markets settle on the **median of ≥ k reports**; yes/no on **k-of-n majority**. Outliers are slashed. AI agents can also buy one-off verifications ("agents' eyes") without a market. | Station operators, people with phones |
+| Capital | LPs deposit USDC into a vault that finances a new reporter's stake or device. `claim_rewards` routes a fixed share of the reporter's fee income to the vault until the loan is repaid. | LPs, new reporters |
+
+Flywheel: more markets → more fees to reporters → safer financing → more reporters → more cities and question types → more markets.
+
+Why it matters (pitch facts, cite sources when used):
+- Kalshi weather markets did ~$564M volume in the first 7 months of 2026, more than all of 2025, but only for US cities (resolution relies on official US stations).
+- DePIN networks collect data with no buyer; every market here is a data buyer.
+- Colosseum data (11,259 projects, 180 winners, 2024–2026): DePIN has the highest win rate (17/192, 8.9%); prediction markets were the most-winning category in the last two hackathons.
+
+### Hackathon constraints
+- Dev3pack hackathon, Solana "Best App Overall" track: **a unique Solana program in Rust (Anchor) deployed at least to devnet**, program address in README, public repo with setup steps, demo video under 3 min (we target 2 min), live demo link.
+- Time budget: ~48 hours.
+
+### Build plan and stack (decided 2026-11-28)
+Read `docs/TECH_PLAN.md` (stack, versions, program spec, resource verdicts) and `docs/ROADMAP.md` (48h phases, roles, demo script) before writing code.
+- **Do not start from scratch.** Base = Solana Foundation template `kit/nextjs-anchor` (Next.js 16, @solana/kit, wallet-standard, Codama, Anchor 1.1.2, LiteSVM). Market core = port of `solana-foundation/solana-bootcamp-2026/11-prediction-market` (MIT; Anchor 0.31 → upgrade to 1.1.2).
+- Our change to the bootcamp program: resolution by reporter quorum (median / majority, slashing, void) instead of creator-only resolve; plus `Reporter`, `Request`, `RewardPool`, `CreditVault`, `Loan`.
+- Bets and stakes in **SOL** for the MVP (USDC later). Reports stored inline in `Market` (`[ReportEntry; 8]`).
+- Off-chain: `scripts/stations` (6 simulated stations, Open-Meteo, one deliberately faulty), `scripts/agent` (AI SDK 7 + Claude, code-level spend caps). No indexer, no separate backend.
+- Wallets: wallet-standard for MVP; Privy later. Phantom embedded wallets unavailable (Portal closed).
+- Agents coding here should use the official Solana skill (`npx skills add https://github.com/solana-foundation/solana-dev-skill`) and the Solana MCP (`https://mcp.solana.com/mcp`).
+- Ignore `../CLAUDE.md` (it belongs to an unrelated project, StreakCast).
+
+## 2. Brand
+
+Files (in `brand/`):
+- `brand-kit.src.html` — source of the brand kit page (edit this).
+- `build.py` — builds `brand-kit.html` (inlines fonts, injects logo symbols) and writes `logos/*.svg`. Run `python3 brand/build.py` after edits.
+- `brand-kit.html` — built single-file page (published as a claude.ai artifact).
+- `fonts/` — Geist Pixel woff2 files (Square, Circle, Grid, Line, Triangle, variable). From Vercel's `geist` npm package, SIL OFL 1.1.
+- `logos/` — standalone SVG marks: `isobar-mark.svg`, `kelvin-mark.svg`, `sightline-mark.svg`.
+
+### Name
+- **isobar** (final). The line on a weather map joining points with the same reading; the protocol joins many reporters' readings into one consensus value and settles on it. Wordmark is always lowercase `isobar`; in sentences write "Isobar".
+- Backups only: kelvin, readout. Rejected: Vane, Plumb (used by Colosseum Frontier projects).
+
+### Logo
+- Mark = three irregular isobar rings rasterised on a **32×32 pixel grid** as 1-cell stepped outlines, plus a **2×2 signal-blue consensus square** in the centre. Generated by `brand/build.py` (`RINGS`, `radius_scale`, `CORE`) — edit there, never by hand.
+- Rings are not concentric: inner rings shift slightly left/down. Outline radius r(θ) = 1 + 0.10·sin(2θ+0.6) + 0.07·sin(3θ+2.1) + 0.035·sin(5θ+0.3).
+- Colour: ink white on the left → signal blue toward the upper right (peak at −35°), strongest on the outer ring.
+- Files: `logos/isobar-mark.svg` (on void), `isobar-mark-transparent.svg`, `isobar-mark-mono-white.svg`, `isobar-mark-mono-black.svg`. Render with `shape-rendering="crispEdges"`; sharpest at 16/32/64/128 px.
+- Wordmark: Geist Pixel Square, lowercase `isobar`, letter-spacing +0.02em. Lockup: mark left, wordmark right, gap ≈ 1/3 of mark height, wordmark cap height ≈ 0.75 of mark height.
+- Don't: smooth rings into circles, add glow/shadow, recolour the blue, uppercase the wordmark.
+
+### Typography (Geist Pixel first)
+| Role | Font |
+|---|---|
+| Headlines, taglines | Geist Pixel Circle |
+| Wordmark, prices, odds, numbers | Geist Pixel Square |
+| Large data displays | Geist Pixel Grid |
+| Secondary accents, codes | Geist Pixel Line |
+| Body and UI text | Geist (Google Fonts) |
+| Labels, FIG. numbers, tables | Geist Mono, uppercase, letter-spacing 0.14em, 11–12px |
+
+### Color (dark-only brand)
+```css
+--void:   #050607;  /* page background, ~72% of the screen */
+--panel:  #0C0E10;  /* panels */
+--rule:   #1E2226;  /* hairlines */
+--rule-strong: #2E343A;
+--ink:    #ECEEF0;  /* primary text */
+--ink-2:  #9AA3AB;  /* secondary text */
+--ink-3:  #5C656D;  /* labels */
+--signal: #4C7DFF;  /* logo blue: core square, verified readings, primary accents */
+--signal-soft: #8FB8FF; /* blue text on dark (YES odds, verified values) */
+--alert:  #FFB65C;  /* ONLY live state, settlement, warnings */
+```
+Blue and orange together stay under ~5% of any screen.
+
+### Interface language
+- Instrument-like: panels split by 1px hairlines, square corners, no rounded cards, no drop shadows.
+- Every value carries its unit and source (station id, cell, k).
+- Technical-drawing labels: `FIG. 01 / PRESSURE FIELD / LIVE ISOBARS`, `MKT-0412 / LONDON / TEMP`, `ST-0142 · 1012.4 hPa`.
+- Buttons: mono uppercase; primary is solid ink with a signal-blue arrow block; secondary is a 1px outline.
+
+### Hero animation (current)
+"The logo, alive." Full-bleed canvas behind the hero, drawn on a pixel grid (8px cells, 6px on mobile) over a faint dot grid. Stepped 1-cell isobar rings — same math as the logo — are born at the 2×2 consensus square and drift outward (0.55 cells/s, a new ring every ~7.6s), fading in near the core and out at the edge. The outline wobbles slowly over time. Colour follows the logo: white on the left, signal blue to the upper right, stronger on outer rings. Seven station squares sit on the rings with live `hPa` labels. Every ~4.5s a settlement: the core flashes orange, five stations draw blue lines to it, a square orange pulse expands, label `MKT SETTLED · MEDIAN OF 5`. Pointer gives slight parallax. The system sits at ~70% width on desktop so the headline stays clear; centred lower on mobile. `prefers-reduced-motion`: one still frame.
+
+### Voice
+Taglines: "Markets that settle on the real world." / "The world is the oracle." / "Settled by sensors. Paid to the people who run them."
+Do: speak in units ("14.6°C", "k = 5", "2.4 s"), short plain sentences, name the source of every claim.
+Don't: "revolutionary", "next-gen", "to the moon", emoji, exclamation marks, gambling language ("bet big").
+
+### Motion vocabulary
+- **Ping**: one ring, 2s, when a reporter submits a reading.
+- **Scan**: a soft band passing over the dot grid while a market resolves.
+- **Count**: numbers flow like a measurement (ease-out cubic), never step.
+
+## 3. Notes for agents
+- Numbers on the brand page (stations online, markets settled, payouts) are **sample values**, not network data. Keep them labeled as such in anything public.
+- Keep the brand single-theme dark unless asked.
+- The brand kit is also published at https://claude.ai/artifact/QPQhum6VJ6EYmS87bpUtGa (private to the owner).
+- Research and track notes for the hackathon: https://claude.ai/artifact/6WzRPfBJ8uosoDN2Gudv7S and local `docs/hackathon-hub.html`.
+
+## 4. Git rules
+- Repo: GitHub `Zireaelst/isobar`. Make small, focused commits as you go.
+- **Do not add `Co-Authored-By` trailers or any AI attribution** to commit messages or PR descriptions.
+- Never commit keypairs, `.keys/`, `.env*`, or seed phrases. Devnet keys only.

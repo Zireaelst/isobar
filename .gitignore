@@ -1,0 +1,21 @@
+# secrets
+.keys/
+*.keypair.json
+id.json
+.env
+.env*.local
+
+# deps / build
+node_modules/
+.next/
+out/
+dist/
+target/
+anchor/target/
+.anchor/
+test-ledger/
+.surfpool/
+
+# os / editor
+.DS_Store
+*.log
