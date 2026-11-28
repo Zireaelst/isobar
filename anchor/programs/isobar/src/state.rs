@@ -14,6 +14,11 @@ pub const STATUS_OPEN: u8 = 0;
 pub const STATUS_RESOLVED: u8 = 1;
 pub const STATUS_VOID: u8 = 2;
 
+pub const MAX_ANSWERS: usize = 5;
+pub const REQUEST_OPEN: u8 = 0;
+pub const REQUEST_FINALIZED: u8 = 1;
+pub const REQUEST_EXPIRED: u8 = 2;
+
 /// Protocol parameters. One per program.
 #[account]
 #[derive(InitSpace)]
@@ -109,5 +114,34 @@ pub struct UserPosition {
     pub yes_amount: u64,
     pub no_amount: u64,
     pub claimed: bool,
+    pub bump: u8,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, InitSpace, Debug, PartialEq)]
+pub struct AnswerEntry {
+    /// Reporter PDA of the human who answered.
+    pub reporter: Pubkey,
+    pub yes: bool,
+    /// SHA-256 of the evidence (photo + location + timestamp) kept off-chain.
+    pub proof: [u8; 32],
+}
+
+/// A one-off verification an agent (or anyone) pays for: "Is the café at X open right now?"
+/// The bounty is split among the majority answer once `k` humans in the cell have answered.
+#[account]
+#[derive(InitSpace)]
+pub struct Request {
+    pub requester: Pubkey,
+    pub request_id: u64,
+    #[max_len(MAX_QUESTION_LEN)]
+    pub question: String,
+    pub cell: u64,
+    pub bounty: u64,
+    pub k: u8,
+    pub deadline: i64,
+    pub status: u8,
+    pub outcome: Option<bool>,
+    #[max_len(MAX_ANSWERS)]
+    pub answers: Vec<AnswerEntry>,
     pub bump: u8,
 }

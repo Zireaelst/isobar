@@ -361,6 +361,117 @@ pub mod isobar {
         pool.total_out = pool.total_out.checked_add(amount).ok_or(IsobarError::Overflow)?;
         Ok(())
     }
+
+    /// Lock a bounty for a one-off real-world verification answered by `k` human reporters in `cell`.
+    pub fn create_request(
+        ctx: Context<CreateRequest>,
+        request_id: u64,
+        question: String,
+        cell: u64,
+        bounty: u64,
+        k: u8,
+        deadline: i64,
+    ) -> Result<()> {
+        require!(question.len() <= MAX_QUESTION_LEN, IsobarError::QuestionTooLong);
+        require!(k == 1 || k == 3 || k == 5, IsobarError::InvalidK);
+        require!(bounty > 0, IsobarError::InvalidBounty);
+        require!(deadline > Clock::get()?.unix_timestamp, IsobarError::CloseTimeInPast);
+
+        transfer(
+            CpiContext::new(
+                System::id(),
+                Transfer {
+                    from: ctx.accounts.requester.to_account_info(),
+                    to: ctx.accounts.request.to_account_info(),
+                },
+            ),
+            bounty,
+        )?;
+
+        let request = &mut ctx.accounts.request;
+        request.requester = ctx.accounts.requester.key();
+        request.request_id = request_id;
+        request.question = question;
+        request.cell = cell;
+        request.bounty = bounty;
+        request.k = k;
+        request.deadline = deadline;
+        request.status = REQUEST_OPEN;
+        request.outcome = None;
+        request.answers = Vec::new();
+        request.bump = ctx.bumps.request;
+        Ok(())
+    }
+
+    /// A human reporter in the request's cell answers yes/no with a hash of its evidence.
+    pub fn answer_request(ctx: Context<AnswerRequest>, yes: bool, proof: [u8; 32]) -> Result<()> {
+        let reporter = &ctx.accounts.reporter;
+        let request = &mut ctx.accounts.request;
+        require!(request.status == REQUEST_OPEN, IsobarError::RequestNotOpen);
+        require!(Clock::get()?.unix_timestamp < request.deadline, IsobarError::RequestExpired);
+        require!(reporter.kind == REPORTER_HUMAN, IsobarError::ReporterKindMismatch);
+        require!(reporter.cell == request.cell, IsobarError::ReporterCellMismatch);
+        let reporter_key = reporter.key();
+        require!(
+            !request.answers.iter().any(|a| a.reporter == reporter_key),
+            IsobarError::DuplicateReport
+        );
+        require!(request.answers.len() < request.k as usize, IsobarError::RequestFull);
+        request.answers.push(AnswerEntry { reporter: reporter_key, yes, proof });
+        Ok(())
+    }
+
+    /// Anyone settles a request. With `k` answers the majority shares the bounty (credited as reporter
+    /// rewards, paid out by `claim_rewards`). After the deadline without `k` answers the bounty goes back
+    /// to the requester. `remaining_accounts` = answering reporter PDAs, writable, in answer order.
+    pub fn finalize_request<'info>(ctx: Context<'info, FinalizeRequest<'info>>) -> Result<()> {
+        let now = Clock::get()?.unix_timestamp;
+        let request = &mut ctx.accounts.request;
+        require!(request.status == REQUEST_OPEN, IsobarError::RequestNotOpen);
+
+        let count = request.answers.len();
+        if count < request.k as usize {
+            require!(now >= request.deadline, IsobarError::RequestTooEarly);
+            move_lamports(
+                &request.to_account_info(),
+                &ctx.accounts.requester.to_account_info(),
+                request.bounty,
+            )?;
+            request.status = REQUEST_EXPIRED;
+            return Ok(());
+        }
+
+        let yes_votes = request.answers.iter().filter(|a| a.yes).count();
+        let outcome = yes_votes * 2 > count; // k is odd, so there is no tie
+        let winners = if outcome { yes_votes } else { count - yes_votes } as u64;
+        let share = request.bounty / winners;
+
+        require!(ctx.remaining_accounts.len() == count, IsobarError::ReporterAccountsMismatch);
+        for (i, info) in ctx.remaining_accounts.iter().enumerate() {
+            require!(info.key() == request.answers[i].reporter, IsobarError::ReporterAccountsMismatch);
+            let mut reporter: Account<'info, Reporter> = Account::try_from(info)?;
+            reporter.reports = reporter.reports.saturating_add(1);
+            if request.answers[i].yes == outcome {
+                reporter.correct = reporter.correct.saturating_add(1);
+                reporter.rewards_owed = reporter.rewards_owed.checked_add(share).ok_or(IsobarError::Overflow)?;
+            }
+            reporter.exit(&crate::ID)?;
+        }
+
+        let paid = share.checked_mul(winners).ok_or(IsobarError::Overflow)?;
+        move_lamports(&request.to_account_info(), &ctx.accounts.reward_pool.to_account_info(), paid)?;
+        // Rounding dust goes back to the requester.
+        move_lamports(
+            &request.to_account_info(),
+            &ctx.accounts.requester.to_account_info(),
+            request.bounty - paid,
+        )?;
+        request.status = REQUEST_FINALIZED;
+        request.outcome = Some(outcome);
+        let pool = &mut ctx.accounts.reward_pool;
+        pool.total_in = pool.total_in.checked_add(paid).ok_or(IsobarError::Overflow)?;
+        Ok(())
+    }
 }
 
 /// Median of a non-empty slice; the mean of the two middle values for even lengths.
@@ -518,6 +629,55 @@ pub struct ClaimRewards<'info> {
         has_one = owner,
     )]
     pub reporter: Account<'info, Reporter>,
+    #[account(mut, seeds = [b"rewards"], bump = reward_pool.bump)]
+    pub reward_pool: Account<'info, RewardPool>,
+}
+
+#[derive(Accounts)]
+#[instruction(request_id: u64)]
+pub struct CreateRequest<'info> {
+    #[account(mut)]
+    pub requester: Signer<'info>,
+    #[account(
+        init,
+        payer = requester,
+        space = 8 + Request::INIT_SPACE,
+        seeds = [b"request", requester.key().as_ref(), &request_id.to_le_bytes()],
+        bump,
+    )]
+    pub request: Account<'info, Request>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct AnswerRequest<'info> {
+    pub owner: Signer<'info>,
+    #[account(
+        seeds = [b"reporter", owner.key().as_ref()],
+        bump = reporter.bump,
+        has_one = owner,
+    )]
+    pub reporter: Account<'info, Reporter>,
+    #[account(
+        mut,
+        seeds = [b"request", request.requester.as_ref(), &request.request_id.to_le_bytes()],
+        bump = request.bump,
+    )]
+    pub request: Account<'info, Request>,
+}
+
+#[derive(Accounts)]
+pub struct FinalizeRequest<'info> {
+    pub cranker: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [b"request", request.requester.as_ref(), &request.request_id.to_le_bytes()],
+        bump = request.bump,
+    )]
+    pub request: Account<'info, Request>,
+    /// CHECK: receives refunds and rounding dust; must be the request's requester.
+    #[account(mut, address = request.requester @ IsobarError::RequesterMismatch)]
+    pub requester: UncheckedAccount<'info>,
     #[account(mut, seeds = [b"rewards"], bump = reward_pool.bump)]
     pub reward_pool: Account<'info, RewardPool>,
 }

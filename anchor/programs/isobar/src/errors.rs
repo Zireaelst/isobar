@@ -44,4 +44,18 @@ pub enum IsobarError {
     Overflow,
     #[msg("Invalid config value")]
     InvalidConfig,
+    #[msg("k must be 1, 3 or 5")]
+    InvalidK,
+    #[msg("Bounty must be greater than zero")]
+    InvalidBounty,
+    #[msg("Request is not open")]
+    RequestNotOpen,
+    #[msg("Request deadline has passed")]
+    RequestExpired,
+    #[msg("Request already has enough answers")]
+    RequestFull,
+    #[msg("Not enough answers yet and the deadline has not passed")]
+    RequestTooEarly,
+    #[msg("Requester account does not match")]
+    RequesterMismatch,
 }
