@@ -139,6 +139,15 @@ export default function VaultPage() {
               />
               <span className="px-2 font-mono text-xs text-muted-foreground">SOL</span>
             </label>
+            {[0.05, 0.1, 0.5].map((p) => (
+              <button
+                key={p}
+                onClick={() => setAmount(String(p))}
+                className="border border-border px-3 py-2 font-mono text-xs text-muted hover:border-muted hover:text-foreground"
+              >
+                {p}
+              </button>
+            ))}
             <button
               disabled={isSending || status !== "connected"}
               onClick={deposit}
