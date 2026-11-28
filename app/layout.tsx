@@ -10,6 +10,7 @@ const pixelSquare = localFont({ src: "./fonts/GeistPixel-Square.woff2", variable
 const pixelCircle = localFont({ src: "./fonts/GeistPixel-Circle.woff2", variable: "--font-pixel-circle", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://isobar-five.vercel.app"),
   title: "isobar — markets that settle on the real world",
   description: "Prediction markets resolved by a quorum of staked sensor stations and people, on Solana.",
   icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" },
