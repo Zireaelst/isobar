@@ -2,17 +2,11 @@ import {
   isSolanaError,
   SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
 } from "@solana/kit";
-import {
-  getVaultErrorMessage,
-  VAULT_ERROR__VAULT_ALREADY_EXISTS,
-  VAULT_ERROR__INVALID_AMOUNT,
-  type VaultError,
-} from "../generated/vault";
+import { getIsobarErrorMessage, type IsobarError } from "../generated/isobar";
 
-const VAULT_ERROR_CODES: Record<number, VaultError> = {
-  [VAULT_ERROR__VAULT_ALREADY_EXISTS]: VAULT_ERROR__VAULT_ALREADY_EXISTS,
-  [VAULT_ERROR__INVALID_AMOUNT]: VAULT_ERROR__INVALID_AMOUNT,
-};
+// Anchor custom errors start at 6000.
+const ANCHOR_CUSTOM_ERROR_START = 6000;
+const ANCHOR_CUSTOM_ERROR_END = 6100;
 
 export function parseTransactionError(err: unknown): string {
   // Wallet rejection (comes from wallet-standard, not a SolanaError)
@@ -25,9 +19,9 @@ export function parseTransactionError(err: unknown): string {
     isSolanaError(err, SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM) &&
     typeof err.context?.code === "number"
   ) {
-    const vaultError = VAULT_ERROR_CODES[err.context.code];
-    if (vaultError !== undefined) {
-      return getVaultErrorMessage(vaultError);
+    const code = err.context.code;
+    if (code >= ANCHOR_CUSTOM_ERROR_START && code < ANCHOR_CUSTOM_ERROR_END) {
+      return getIsobarErrorMessage(code as IsobarError);
     }
   }
 
