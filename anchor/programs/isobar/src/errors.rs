@@ -64,4 +64,8 @@ pub enum IsobarError {
     InvalidShare,
     #[msg("Amount must be greater than zero")]
     InvalidAmount,
+    #[msg("Expected an Ed25519 signature check right before this instruction")]
+    MissingDeviceSignature,
+    #[msg("The signature is not from this station's device key or not over this report")]
+    BadDeviceSignature,
 }

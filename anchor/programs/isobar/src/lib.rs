@@ -165,30 +165,39 @@ pub mod isobar {
 
     /// A reporter submits its reading after the market closes, inside the report window.
     pub fn submit_report(ctx: Context<SubmitReport>, value: i64) -> Result<()> {
-        let now = Clock::get()?.unix_timestamp;
         let window = ctx.accounts.config.report_window;
-        let reporter = &ctx.accounts.reporter;
-        let market = &mut ctx.accounts.market;
+        let reporter_key = ctx.accounts.reporter.key();
+        record_report(&ctx.accounts.reporter, reporter_key, &mut ctx.accounts.market, window, value)
+    }
 
-        require!(market.status == STATUS_OPEN, IsobarError::MarketNotOpen);
-        require!(
-            now >= market.close_ts && now < market.close_ts.saturating_add(window),
-            IsobarError::ReportWindowClosed
-        );
-        let expected_kind = if market.kind == KIND_NUMERIC { REPORTER_SENSOR } else { REPORTER_HUMAN };
-        require!(reporter.kind == expected_kind, IsobarError::ReporterKindMismatch);
-        require!(reporter.cell == market.cell, IsobarError::ReporterCellMismatch);
-        if market.kind == KIND_BINARY {
-            require!(value == 0 || value == 1, IsobarError::InvalidBinaryValue);
-        }
-        let reporter_key = reporter.key();
-        require!(
-            !market.reports.iter().any(|r| r.reporter == reporter_key),
-            IsobarError::DuplicateReport
-        );
-        require!(market.reports.len() < MAX_REPORTS, IsobarError::TooManyReports);
+    /// Register the station's device key (hardware or browser). Its signed readings can then be
+    /// relayed by anyone with `submit_signed_report`.
+    pub fn register_device(ctx: Context<RegisterDevice>, device: Pubkey) -> Result<()> {
+        let d = &mut ctx.accounts.device;
+        d.reporter = ctx.accounts.reporter.key();
+        d.device = device;
+        d.reports = 0;
+        d.last_report_ts = 0;
+        d.bump = ctx.bumps.device;
+        Ok(())
+    }
 
-        market.reports.push(ReportEntry { reporter: reporter_key, value });
+    /// Gasless reporting: a relayer submits a reading signed by the station's device key.
+    /// The transaction must carry an Ed25519 signature-verify instruction immediately before this one,
+    /// over `REPORT_MSG_TAG || market || value`, signed by `device.device`.
+    pub fn submit_signed_report(ctx: Context<SubmitSignedReport>, value: i64) -> Result<()> {
+        let market_key = ctx.accounts.market.key();
+        verify_device_signature(
+            &ctx.accounts.instructions.to_account_info(),
+            &ctx.accounts.device.device,
+            &report_message(&market_key, value),
+        )?;
+        let window = ctx.accounts.config.report_window;
+        let reporter_key = ctx.accounts.reporter.key();
+        record_report(&ctx.accounts.reporter, reporter_key, &mut ctx.accounts.market, window, value)?;
+        let d = &mut ctx.accounts.device;
+        d.reports = d.reports.saturating_add(1);
+        d.last_report_ts = Clock::get()?.unix_timestamp;
         Ok(())
     }
 
@@ -565,6 +574,62 @@ pub mod isobar {
     }
 }
 
+
+/// Checks shared by `submit_report` and `submit_signed_report`.
+fn record_report(reporter: &Reporter, reporter_key: Pubkey, market: &mut Market, window: i64, value: i64) -> Result<()> {
+    let now = Clock::get()?.unix_timestamp;
+    require!(market.status == STATUS_OPEN, IsobarError::MarketNotOpen);
+    require!(
+        now >= market.close_ts && now < market.close_ts.saturating_add(window),
+        IsobarError::ReportWindowClosed
+    );
+    let expected_kind = if market.kind == KIND_NUMERIC { REPORTER_SENSOR } else { REPORTER_HUMAN };
+    require!(reporter.kind == expected_kind, IsobarError::ReporterKindMismatch);
+    require!(reporter.cell == market.cell, IsobarError::ReporterCellMismatch);
+    if market.kind == KIND_BINARY {
+        require!(value == 0 || value == 1, IsobarError::InvalidBinaryValue);
+    }
+    require!(
+        !market.reports.iter().any(|r| r.reporter == reporter_key),
+        IsobarError::DuplicateReport
+    );
+    require!(market.reports.len() < MAX_REPORTS, IsobarError::TooManyReports);
+    market.reports.push(ReportEntry { reporter: reporter_key, value });
+    Ok(())
+}
+
+pub fn report_message(market: &Pubkey, value: i64) -> Vec<u8> {
+    let mut m = Vec::with_capacity(56);
+    m.extend_from_slice(REPORT_MSG_TAG);
+    m.extend_from_slice(market.as_ref());
+    m.extend_from_slice(&value.to_le_bytes());
+    m
+}
+
+const ED25519_PROGRAM_ID: Pubkey = pubkey!("Ed25519SigVerify111111111111111111111111111");
+
+/// The Ed25519 precompile has already verified the signature if the transaction got this far.
+/// Here we check that it verified the right key over the right message, inside that same instruction.
+fn verify_device_signature(instructions: &AccountInfo, device: &Pubkey, expected: &[u8]) -> Result<()> {
+    use solana_instructions_sysvar::{load_current_index_checked, load_instruction_at_checked};
+    let current = load_current_index_checked(instructions).map_err(|_| IsobarError::MissingDeviceSignature)?;
+    require!(current > 0, IsobarError::MissingDeviceSignature);
+    let ix = load_instruction_at_checked((current - 1) as usize, instructions).map_err(|_| IsobarError::MissingDeviceSignature)?;
+    require!(ix.program_id == ED25519_PROGRAM_ID, IsobarError::MissingDeviceSignature);
+
+    let d = &ix.data;
+    require!(d.len() >= 16 && d[0] == 1, IsobarError::BadDeviceSignature);
+    let u16_at = |o: usize| u16::from_le_bytes([d[o], d[o + 1]]);
+    let (sig_ix, pk_off, pk_ix) = (u16_at(4), u16_at(6) as usize, u16_at(8));
+    let (msg_off, msg_len, msg_ix) = (u16_at(10) as usize, u16_at(12) as usize, u16_at(14));
+    // All data must live inside the Ed25519 instruction itself (index u16::MAX).
+    require!(sig_ix == u16::MAX && pk_ix == u16::MAX && msg_ix == u16::MAX, IsobarError::BadDeviceSignature);
+    require!(d.len() >= pk_off + 32 && d.len() >= msg_off + msg_len, IsobarError::BadDeviceSignature);
+    require!(&d[pk_off..pk_off + 32] == device.as_ref(), IsobarError::BadDeviceSignature);
+    require!(&d[msg_off..msg_off + msg_len] == expected, IsobarError::BadDeviceSignature);
+    Ok(())
+}
+
 /// Median of a non-empty slice; the mean of the two middle values for even lengths.
 pub fn median(values: &[i64]) -> i64 {
     let mut v = values.to_vec();
@@ -831,4 +896,41 @@ pub struct FinalizeRequest<'info> {
     pub requester: UncheckedAccount<'info>,
     #[account(mut, seeds = [b"rewards"], bump = reward_pool.bump)]
     pub reward_pool: Account<'info, RewardPool>,
+}
+
+#[derive(Accounts)]
+pub struct RegisterDevice<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+    #[account(seeds = [b"reporter", owner.key().as_ref()], bump = reporter.bump, has_one = owner)]
+    pub reporter: Account<'info, Reporter>,
+    #[account(
+        init,
+        payer = owner,
+        space = 8 + Device::INIT_SPACE,
+        seeds = [b"device", reporter.key().as_ref()],
+        bump,
+    )]
+    pub device: Account<'info, Device>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct SubmitSignedReport<'info> {
+    /// Pays the fee. Does not need to be the station owner.
+    pub relayer: Signer<'info>,
+    #[account(seeds = [b"config"], bump = config.bump)]
+    pub config: Account<'info, Config>,
+    pub reporter: Account<'info, Reporter>,
+    #[account(mut, seeds = [b"device", reporter.key().as_ref()], bump = device.bump, has_one = reporter)]
+    pub device: Account<'info, Device>,
+    #[account(
+        mut,
+        seeds = [b"market", market.creator.as_ref(), &market.market_id.to_le_bytes()],
+        bump = market.bump,
+    )]
+    pub market: Account<'info, Market>,
+    /// CHECK: the instructions sysvar, checked by address.
+    #[account(address = solana_instructions_sysvar::ID)]
+    pub instructions: UncheckedAccount<'info>,
 }

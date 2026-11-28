@@ -178,3 +178,18 @@ pub struct Loan {
     pub share_bps: u16,
     pub bump: u8,
 }
+
+/// Domain tag of the message a device signs: tag || market (32 bytes) || value (i64 LE).
+pub const REPORT_MSG_TAG: &[u8; 16] = b"isobar-report-v1";
+
+/// A station's hardware (or browser) key. The device signs readings with it; anyone can relay the
+/// signed reading on-chain and pay the fee, so the device itself never needs SOL.
+#[account]
+#[derive(InitSpace)]
+pub struct Device {
+    pub reporter: Pubkey,
+    pub device: Pubkey,
+    pub reports: u32,
+    pub last_report_ts: i64,
+    pub bump: u8,
+}
