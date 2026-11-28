@@ -8,7 +8,7 @@ export const CELL_RES = 5;
 
 export const CITY = { name: "London", lat: 51.4584, lon: -0.0482 };
 
-export type Station = { key: string; area: string; lat: number; lon: number; biasC: number };
+export type Station = { key: string; area: string; lat: number; lon: number; biasC: number; loan?: boolean };
 
 export const STATIONS: Station[] = [
   { key: "station-1", area: "Lewisham", lat: 51.4584, lon: -0.04816, biasC: 0 },
@@ -17,6 +17,8 @@ export const STATIONS: Station[] = [
   { key: "station-4", area: "Catford", lat: 51.4393, lon: -0.05977, biasC: -4 }, // faulty on purpose
   { key: "station-5", area: "Hither Green", lat: 51.44079, lon: -0.02751, biasC: 0 },
   { key: "station-6", area: "Blackheath", lat: 51.45987, lon: -0.01589, biasC: 0 },
+  // Joins later with a stake financed by the credit vault (scripts/vault.ts join).
+  { key: "station-7", area: "Greenwich", lat: 51.47748, lon: -0.03654, biasC: 0, loan: true },
 ];
 
 export function cellOf(lat: number, lon: number): bigint {

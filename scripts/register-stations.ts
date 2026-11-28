@@ -8,7 +8,7 @@ const STAKE = 20_000_000n; // 0.02 SOL, the config minimum
 const SENSOR = 0;
 
 async function main() {
-  for (const s of STATIONS) {
+  for (const s of STATIONS.filter((st) => !st.loan)) {
     const owner = await loadSigner(s.key);
     const client = clientFor(owner);
     const [reporter] = await findReporterPda({ owner: owner.address });
