@@ -2,7 +2,9 @@
 
 Prediction markets that settle on the real world. Markets on physical-world questions resolve from a quorum of staked reporters — sensor stations and people — on Solana.
 
-Built for the Dev3pack Solana hackathon. Status: Phase 3 (credit vault) on devnet.
+Built for the Dev3pack Solana hackathon. **Live demo:** https://isobar-five.vercel.app (Solana devnet)
+
+Status: Phase 4 (product polish and live deploy).
 
 ## Devnet
 
@@ -24,7 +26,7 @@ npm run setup   # builds the Anchor program and generates the TypeScript client
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local` and set a devnet RPC (the public endpoint rate-limits program deploys).
+Copy `.env.example` to `.env.local` and set a devnet RPC (the public endpoint rate-limits program deploys). The web app reads chain data through its own `/api/rpc` proxy, so the RPC key stays on the server.
 
 ```bash
 npm run test:program                                   # LiteSVM tests
