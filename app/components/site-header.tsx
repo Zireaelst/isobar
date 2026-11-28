@@ -8,6 +8,7 @@ import { WalletButton } from "./wallet-button";
 const NAV = [
   { href: "/", label: "Markets" },
   { href: "/report", label: "Report" },
+  { href: "/vault", label: "Vault" },
 ];
 
 export function SiteHeader() {
