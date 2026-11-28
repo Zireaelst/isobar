@@ -7,6 +7,7 @@ import { useSolanaClient } from "../lib/solana-client-context";
 import { REPORTER_KIND, fetchReporters, formatSol } from "../lib/isobar";
 import { stationLabel } from "../lib/stations";
 import { Stat } from "../components/ui";
+import { CoverageMap } from "../components/coverage-map";
 
 const label = "font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground";
 
@@ -48,6 +49,8 @@ export default function NetworkPage() {
             />
           </section>
         )}
+
+        {data && <CoverageMap reporters={data} />}
 
         {error && <p className="font-mono text-sm text-alert">Could not load reporters: {String(error.message ?? error)}</p>}
         {isLoading && <p className="font-mono text-sm text-muted-foreground">Reading reporters from devnet…</p>}
