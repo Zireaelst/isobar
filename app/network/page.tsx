@@ -6,6 +6,7 @@ import { useCluster } from "../components/cluster-context";
 import { useSolanaClient } from "../lib/solana-client-context";
 import { REPORTER_KIND, fetchReporters, formatSol } from "../lib/isobar";
 import { stationLabel } from "../lib/stations";
+import { Stat } from "../components/ui";
 
 const label = "font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground";
 
@@ -33,6 +34,20 @@ export default function NetworkPage() {
             Accuracy is the share of their reports that matched the final consensus.
           </p>
         </div>
+
+        {data && (
+          <section className="grid grid-cols-2 gap-px border border-border bg-border-low md:grid-cols-4">
+            <Stat label="Sensor stations" value={sensors} />
+            <Stat label="People" value={rows.length - sensors} />
+            <Stat label="Total stake" value={formatSol(rows.reduce((a, r) => a + r.data.stake, 0n), 3)} unit="SOL" />
+            <Stat
+              label="Slashed so far"
+              value={formatSol(rows.reduce((a, r) => a + r.data.slashed, 0n), 4)}
+              unit="SOL"
+              tone="alert"
+            />
+          </section>
+        )}
 
         {error && <p className="font-mono text-sm text-alert">Could not load reporters: {String(error.message ?? error)}</p>}
         {isLoading && <p className="font-mono text-sm text-muted-foreground">Reading reporters from devnet…</p>}
