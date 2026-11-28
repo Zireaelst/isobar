@@ -200,3 +200,6 @@ Kaynak sayfalar: [Install](https://solana.com/developers/docs/intro/installation
 - **`anchor build` kullanılmıyor:** Anchor 1.1.2 platform-tools v1.52'ye sabitli, Solana CLI 4.x ise SBPFv3 hedefliyor; ikisi uyumsuz. Program `cargo build-sbf` (platform-tools v1.57) ile, IDL `anchor idl build` ile üretiliyor. `npm run anchor-build` bunu yapıyor.
 - **PATH:** `~/.cargo/bin` Solana'nın `active_release/bin` dizininden önce gelmeli.
 - **Devnet airdrop** sık sık hız sınırına takılıyor; https://faucet.solana.com kullan.
+- **Deploy:** halka açık devnet RPC'si ve Helius ücretsiz katmanı `solana program deploy` yazmalarını yarıda kesiyor. Kalıcı bir buffer keypair'iyle yaz, sonra buffer'dan deploy et (tekrar denemeler sadece eksik parçaları yazar):
+  `solana program write-buffer anchor/target/deploy/isobar.so --buffer .keys/isobar-buffer.json -u $SOLANA_RPC_URL --use-rpc`
+  `solana program deploy --buffer .keys/isobar-buffer.json --program-id anchor/target/deploy/isobar-keypair.json -u $SOLANA_RPC_URL`
