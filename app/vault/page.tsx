@@ -82,7 +82,7 @@ export default function VaultPage() {
   }
 
   const v = vault?.data;
-  const repaidPct = v && v.outstanding + v.repaid > 0n ? Number((v.repaid * 100n) / (v.outstanding + v.repaid)) : 0;
+  const repaidPct = v && v.outstanding + v.repaid > 0n ? Math.round((Number(v.repaid) / Number(v.outstanding + v.repaid)) * 1000) / 10 : 0;
 
   return (
     <div className="min-h-screen">
@@ -103,10 +103,10 @@ export default function VaultPage() {
 
         <section className="grid grid-cols-2 gap-px border border-border bg-border-low md:grid-cols-4">
           {[
-            ["In vault", vault ? formatSol(vault.lamports) : "—"],
-            ["Deposited", v ? formatSol(v.totalDeposits) : "—"],
-            ["Lent out", v ? formatSol(v.outstanding) : "—"],
-            ["Repaid", v ? formatSol(v.repaid) : "—"],
+            ["In vault", vault ? formatSol(vault.lamports, 4) : "—"],
+            ["Deposited", v ? formatSol(v.totalDeposits, 4) : "—"],
+            ["Lent out", v ? formatSol(v.outstanding, 4) : "—"],
+            ["Repaid", v ? formatSol(v.repaid, 4) : "—"],
           ].map(([k, val]) => (
             <div key={k} className="grid gap-1 bg-card p-4">
               <span className={label}>{k}</span>
@@ -155,7 +155,7 @@ export default function VaultPage() {
         <section className="grid gap-2">
           <span className={label}>Open loans ({loans?.length ?? 0})</span>
           {(loans ?? []).map((l) => {
-            const pct = l.data.principal > 0n ? Number((l.data.repaid * 100n) / l.data.principal) : 0;
+            const pct = l.data.principal > 0n ? (Number(l.data.repaid) / Number(l.data.principal)) * 100 : 0;
             return (
               <div key={l.address} className="grid gap-2 border border-border bg-card p-3 font-mono text-xs">
                 <div className="flex flex-wrap justify-between gap-2 text-muted">
