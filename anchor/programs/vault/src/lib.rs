@@ -4,7 +4,7 @@ use anchor_lang::system_program::{transfer, Transfer};
 #[cfg(test)]
 mod tests;
 
-declare_id!("F4jZpgbtTb6RWNWq6v35fUeiAsRJMrDczVPv9U23yXjB");
+declare_id!("GKp55D6B9BiwTuJUWnbVkD9TJDw3Dt7ebutHZssd9Zm2");
 
 #[program]
 pub mod vault {
