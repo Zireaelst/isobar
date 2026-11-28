@@ -390,3 +390,109 @@ fn rejects_low_stake_and_wrong_cell() {
     env.set_time(START + 3_600);
     assert!(env.report(&far, market, 15_000).is_err());
 }
+
+fn request_pda(requester: &Pubkey, id: u64) -> Pubkey {
+    Pubkey::find_program_address(&[b"request", requester.as_ref(), &id.to_le_bytes()], &PROGRAM_ID).0
+}
+
+impl Env {
+    fn create_request(&mut self, requester: &Keypair, id: u64, bounty: u64, k: u8) -> Result<Pubkey, String> {
+        let request = request_pda(&requester.pubkey(), id);
+        self.send(
+            ix(
+                accounts::CreateRequest { requester: requester.pubkey(), request, system_program: system_program::ID },
+                instruction::CreateRequest {
+                    request_id: id,
+                    question: "Is the cafe at 41 Rue Oberkampf open right now?".to_string(),
+                    cell: CELL,
+                    bounty,
+                    k,
+                    deadline: START + 900,
+                },
+            ),
+            &[],
+            Some(requester),
+        )
+        .map(|_| request)
+    }
+
+    fn answer(&mut self, owner: &Keypair, request: Pubkey, yes: bool) -> Result<(), String> {
+        self.send(
+            ix(
+                accounts::AnswerRequest { owner: owner.pubkey(), reporter: reporter_pda(&owner.pubkey()), request },
+                instruction::AnswerRequest { yes, proof: [7u8; 32] },
+            ),
+            &[],
+            Some(owner),
+        )
+    }
+
+    fn finalize(&mut self, request: Pubkey, requester: &Pubkey, reporters: &[Pubkey]) -> Result<(), String> {
+        let mut ix = ix(
+            accounts::FinalizeRequest {
+                cranker: self.admin.pubkey(),
+                request,
+                requester: *requester,
+                reward_pool: pool_pda(),
+            },
+            instruction::FinalizeRequest {},
+        );
+        ix.accounts.extend(reporters.iter().map(|k| AccountMeta::new(reporter_pda(k), false)));
+        self.send(ix, &[], None)
+    }
+}
+
+#[test]
+fn request_bounty_goes_to_majority() {
+    let mut env = Env::new();
+    let humans: Vec<Keypair> = (0..3).map(|_| env.register(REPORTER_HUMAN, MIN_STAKE)).collect();
+    let sensor = env.register(REPORTER_SENSOR, MIN_STAKE);
+    let agent = env.funded(5);
+    let bounty = SOL / 10;
+
+    assert!(env.create_request(&agent, 9, bounty, 2).is_err(), "k must be odd");
+    let request = env.create_request(&agent, 1, bounty, 3).unwrap();
+
+    assert!(env.answer(&sensor, request, true).is_err(), "sensors cannot answer");
+    env.answer(&humans[0], request, true).unwrap();
+    assert!(env.answer(&humans[0], request, true).is_err(), "one answer per reporter");
+    let keys: Vec<Pubkey> = humans.iter().map(|k| k.pubkey()).collect();
+    assert!(env.finalize(request, &agent.pubkey(), &keys[..1]).is_err(), "not enough answers yet");
+    env.answer(&humans[1], request, true).unwrap();
+    env.answer(&humans[2], request, false).unwrap();
+
+    let wrong_requester = Keypair::new().pubkey();
+    assert!(env.finalize(request, &wrong_requester, &keys).is_err(), "requester must match");
+    env.finalize(request, &agent.pubkey(), &keys).unwrap();
+
+    let r: Request = env.read(&request);
+    assert_eq!(r.status, REQUEST_FINALIZED);
+    assert_eq!(r.outcome, Some(true));
+    let winner: Reporter = env.read(&reporter_pda(&keys[0]));
+    assert_eq!(winner.rewards_owed, bounty / 2);
+    let loser: Reporter = env.read(&reporter_pda(&keys[2]));
+    assert_eq!(loser.rewards_owed, 0);
+    assert_eq!(loser.reports, 1);
+
+    let before = env.lamports(&keys[1]);
+    env.claim_rewards(&humans[1]).unwrap();
+    assert!(env.lamports(&keys[1]) > before + bounty / 2 - SOL / 1000);
+}
+
+#[test]
+fn expired_request_refunds_requester() {
+    let mut env = Env::new();
+    let human = env.register(REPORTER_HUMAN, MIN_STAKE);
+    let agent = env.funded(5);
+    let bounty = SOL / 10;
+    let request = env.create_request(&agent, 2, bounty, 3).unwrap();
+    env.answer(&human, request, true).unwrap();
+
+    env.set_time(START + 900);
+    assert!(env.answer(&human, request, true).is_err(), "deadline passed");
+    let before = env.lamports(&agent.pubkey());
+    env.finalize(request, &agent.pubkey(), &[]).unwrap();
+    let r: Request = env.read(&request);
+    assert_eq!(r.status, REQUEST_EXPIRED);
+    assert_eq!(env.lamports(&agent.pubkey()), before + bounty);
+}
