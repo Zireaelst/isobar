@@ -34,6 +34,15 @@ fn reporter_pda(owner: &Pubkey) -> Pubkey {
 fn market_pda(creator: &Pubkey, id: u64) -> Pubkey {
     Pubkey::find_program_address(&[b"market", creator.as_ref(), &id.to_le_bytes()], &PROGRAM_ID).0
 }
+fn vault_pda() -> Pubkey {
+    Pubkey::find_program_address(&[b"vault"], &PROGRAM_ID).0
+}
+fn loan_pda(reporter: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[b"loan", reporter.as_ref()], &PROGRAM_ID).0
+}
+fn lp_pda(owner: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[b"lp", owner.as_ref()], &PROGRAM_ID).0
+}
 fn position_pda(market: &Pubkey, user: &Pubkey) -> Pubkey {
     Pubkey::find_program_address(&[b"position", market.as_ref(), user.as_ref()], &PROGRAM_ID).0
 }
@@ -68,6 +77,20 @@ impl Env {
                     report_window: WINDOW,
                     tolerance_milli: TOLERANCE,
                 },
+            ),
+            &[],
+            None,
+        )
+        .unwrap();
+        env.send(
+            ix(
+                accounts::InitVault {
+                    admin: admin_key,
+                    config: config_pda(),
+                    vault: vault_pda(),
+                    system_program: system_program::ID,
+                },
+                instruction::InitVault {},
             ),
             &[],
             None,
@@ -213,6 +236,8 @@ impl Env {
                     owner: owner.pubkey(),
                     reporter: reporter_pda(&owner.pubkey()),
                     reward_pool: pool_pda(),
+                    loan: loan_pda(&reporter_pda(&owner.pubkey())),
+                    vault: vault_pda(),
                 },
                 instruction::ClaimRewards {},
             ),
@@ -495,4 +520,71 @@ fn expired_request_refunds_requester() {
     let r: Request = env.read(&request);
     assert_eq!(r.status, REQUEST_EXPIRED);
     assert_eq!(env.lamports(&agent.pubkey()), before + bounty);
+}
+
+#[test]
+fn stake_loan_is_repaid_from_rewards() {
+    let mut env = Env::new();
+    // An LP funds the vault.
+    let lp = env.funded(5);
+    env.send(
+        ix(
+            accounts::DepositLp { owner: lp.pubkey(), vault: vault_pda(), lp_position: lp_pda(&lp.pubkey()), system_program: system_program::ID },
+            instruction::DepositLp { amount: SOL },
+        ),
+        &[],
+        Some(&lp),
+    )
+    .unwrap();
+
+    // A new human reporter joins with a stake financed by the vault; 50% of rewards repay it.
+    let newbie = env.funded(1);
+    let newbie_reporter = reporter_pda(&newbie.pubkey());
+    let loan = loan_pda(&newbie_reporter);
+    let join = |share_bps: u16| {
+        ix(
+            accounts::RegisterWithLoan {
+                owner: newbie.pubkey(),
+                config: config_pda(),
+                vault: vault_pda(),
+                reporter: newbie_reporter,
+                loan,
+                system_program: system_program::ID,
+            },
+            instruction::RegisterWithLoan { kind: REPORTER_HUMAN, cell: CELL, share_bps },
+        )
+    };
+    assert!(env.send(join(500), &[], Some(&newbie)).is_err(), "share below 10%");
+    env.send(join(5_000), &[], Some(&newbie)).unwrap();
+    let r: Reporter = env.read(&newbie_reporter);
+    assert_eq!(r.stake, MIN_STAKE);
+    let v: CreditVault = env.read(&vault_pda());
+    assert_eq!(v.outstanding, MIN_STAKE);
+
+    // It earns a bounty with two other humans.
+    let others: Vec<Keypair> = (0..2).map(|_| env.register(REPORTER_HUMAN, MIN_STAKE)).collect();
+    let agent = env.funded(5);
+    let bounty = SOL / 10;
+    let request = env.create_request(&agent, 1, bounty, 3).unwrap();
+    env.answer(&newbie, request, true).unwrap();
+    env.answer(&others[0], request, true).unwrap();
+    env.answer(&others[1], request, true).unwrap();
+    let keys = vec![newbie.pubkey(), others[0].pubkey(), others[1].pubkey()];
+    env.finalize(request, &agent.pubkey(), &keys).unwrap();
+
+    // Claiming sends half to the vault (capped at what is still owed), the rest to the reporter.
+    let earned = bounty / 3;
+    let vault_before = env.lamports(&vault_pda());
+    env.claim_rewards(&newbie).unwrap();
+    let repay = (earned / 2).min(MIN_STAKE);
+    let l: Loan = env.read(&loan);
+    assert_eq!(l.repaid, repay);
+    assert_eq!(env.lamports(&vault_pda()), vault_before + repay);
+    let v: CreditVault = env.read(&vault_pda());
+    assert_eq!(v.outstanding, MIN_STAKE - repay);
+
+    // A reporter without a loan still claims in full (empty loan PDA).
+    let before = env.lamports(&others[0].pubkey());
+    env.claim_rewards(&others[0]).unwrap();
+    assert!(env.lamports(&others[0].pubkey()) > before + earned - SOL / 1000);
 }
