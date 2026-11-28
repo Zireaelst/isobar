@@ -4,6 +4,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ClusterSelect } from "./cluster-select";
 import { WalletButton } from "./wallet-button";
+import { useWallet } from "../lib/wallet/context";
+import { useBalance } from "../lib/hooks/use-balance";
+
+/** Connected wallet's devnet balance, with a faucet link when it is too low to trade. */
+function Balance() {
+  const { wallet } = useWallet();
+  const balance = useBalance(wallet?.account.address);
+  if (!wallet || balance.lamports == null) return null;
+  const sol = Number(balance.lamports) / 1e9;
+  return (
+    <span className="hidden items-center gap-2 font-mono text-xs text-muted sm:inline-flex">
+      <span className="tabular-nums text-foreground">{sol.toFixed(3)}</span> SOL
+      {sol < 0.05 && (
+        <a href="https://faucet.solana.com" target="_blank" rel="noopener noreferrer" className="text-alert hover:text-foreground">
+          Get devnet SOL ↗
+        </a>
+      )}
+    </span>
+  );
+}
 
 const NAV = [
   { href: "/markets", label: "Markets" },
@@ -37,6 +57,7 @@ export function SiteHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-3">
+          <Balance />
           <ClusterSelect />
           <WalletButton />
         </div>
