@@ -7,6 +7,12 @@ import {
   getMarketDecoder,
   type Market,
   type UserPosition,
+  REQUEST_DISCRIMINATOR,
+  fetchMaybeReporter,
+  findReporterPda,
+  getRequestDecoder,
+  type Reporter,
+  type Request,
 } from "../generated/isobar";
 import type { SolanaClient } from "./solana-client";
 
@@ -76,4 +82,59 @@ export function yesPercent(m: Market): number {
   const total = m.yesPool + m.noPool;
   if (total === 0n) return 50;
   return Math.round((Number(m.yesPool) / Number(total)) * 100);
+}
+
+// ---- Requests and reporters -------------------------------------------------
+
+export const REQUEST_STATUS = { OPEN: 0, FINALIZED: 1, EXPIRED: 2 } as const;
+export const REPORTER_KIND = { SENSOR: 0, HUMAN: 1 } as const;
+export const CELL_RES = 5;
+export const MIN_STAKE = 20_000_000n;
+
+export type RequestWithAddress = { address: Address; data: Request };
+
+export async function fetchRequests(client: SolanaClient): Promise<RequestWithAddress[]> {
+  const accounts = await client.rpc
+    .getProgramAccounts(ISOBAR_PROGRAM_ADDRESS, {
+      encoding: "base64",
+      commitment: "confirmed",
+      filters: [
+        {
+          memcmp: {
+            offset: 0n,
+            bytes: getBase58Decoder().decode(REQUEST_DISCRIMINATOR) as never,
+            encoding: "base58",
+          },
+        },
+      ],
+    })
+    .send();
+  const decoder = getRequestDecoder();
+  const encoder = getBase64Encoder();
+  return accounts
+    .map((a) => ({ address: a.pubkey, data: decoder.decode(encoder.encode(a.account.data[0])) }))
+    .sort((a, b) => Number(b.data.deadline - a.data.deadline));
+}
+
+export async function fetchReporterFor(
+  client: SolanaClient,
+  owner: Address
+): Promise<{ address: Address; data: Reporter } | null> {
+  const [pda] = await findReporterPda({ owner });
+  const acc = await fetchMaybeReporter(client.rpc, pda, { commitment: "confirmed" });
+  return acc.exists ? { address: pda, data: acc.data } : null;
+}
+
+/** SHA-256 over the photo bytes plus location and time; the photo itself never leaves the device. */
+export async function evidenceHash(photo: File | null, lat: number, lon: number, ts: number): Promise<Uint8Array> {
+  const meta = new TextEncoder().encode(`${lat.toFixed(5)},${lon.toFixed(5)},${ts}`);
+  const bytes = photo ? new Uint8Array(await photo.arrayBuffer()) : new Uint8Array();
+  const all = new Uint8Array(bytes.length + meta.length);
+  all.set(bytes);
+  all.set(meta, bytes.length);
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", all));
+}
+
+export function toHex(bytes: Uint8Array) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
