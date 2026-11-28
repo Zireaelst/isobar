@@ -11,7 +11,8 @@ export const CLUSTERS: ClusterMoniker[] = [
 ];
 
 const CLUSTER_URLS: Record<ClusterMoniker, string> = {
-  devnet: process.env.NEXT_PUBLIC_SOLANA_RPC_URL ?? "https://api.devnet.solana.com",
+  // Browser: our server-side proxy (keeps the RPC key private). Server/scripts: public devnet.
+  devnet: typeof window === "undefined" ? "https://api.devnet.solana.com" : `${window.location.origin}/api/rpc`,
   testnet: "https://api.testnet.solana.com",
   mainnet: "https://api.mainnet-beta.solana.com",
   localnet: "http://localhost:8899",
@@ -29,7 +30,8 @@ export function getClusterUrl(cluster: ClusterMoniker) {
 }
 
 export function getClusterWsConfig(cluster: ClusterMoniker) {
-  return cluster === "localnet" ? { url: WS_URLS[cluster] } : undefined;
+  // Devnet HTTP goes through /api/rpc, so subscriptions need an explicit WebSocket endpoint.
+  return cluster === "localnet" || cluster === "devnet" ? { url: WS_URLS[cluster] } : undefined;
 }
 
 export function createSolanaClient(cluster: ClusterMoniker) {
