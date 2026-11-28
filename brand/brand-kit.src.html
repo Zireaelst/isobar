@@ -1,0 +1,473 @@
+<title>Isobar Brand Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+@font-face { font-family: "Geist Pixel Square"; src: url(data:font/woff2;base64,__SQUARE__) format("woff2"); font-display: swap; }
+@font-face { font-family: "Geist Pixel Circle"; src: url(data:font/woff2;base64,__CIRCLE__) format("woff2"); font-display: swap; }
+@font-face { font-family: "Geist Pixel Grid"; src: url(data:font/woff2;base64,__GRID__) format("woff2"); font-display: swap; }
+@font-face { font-family: "Geist Pixel Line"; src: url(data:font/woff2;base64,__LINE__) format("woff2"); font-display: swap; }
+
+/* Layout: tek koyu dünya. Üstte canlı landing hero (sensör nokta bulutu), altında kit bölümleri — sol etiket kolonu + sağ içerik, teknik çizim (FIG.) dili */
+:root {
+  color-scheme: dark;
+  --void: #050607;
+  --panel: #0C0E10;
+  --rule: #1E2226;
+  --rule-strong: #2E343A;
+  --ink: #ECEEF0;
+  --ink-2: #9AA3AB;
+  --ink-3: #5C656D;
+  --signal: #4C7DFF;
+  --signal-soft: #8FB8FF;
+  --signal-dim: rgba(76,125,255,0.18);
+  --alert: #FFB65C;
+  --f-pixel: "Geist Pixel Square", "Geist Mono", ui-monospace, monospace;
+  --f-pixel-round: "Geist Pixel Circle", "Geist Pixel Square", ui-monospace, monospace;
+  --f-pixel-grid: "Geist Pixel Grid", "Geist Pixel Square", ui-monospace, monospace;
+  --f-pixel-line: "Geist Pixel Line", "Geist Pixel Square", ui-monospace, monospace;
+  --f-sans: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--void); color: var(--ink); }
+body { font-family: var(--f-sans); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 1px solid var(--signal); outline-offset: 3px; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.label { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+.label b { color: var(--ink-2); font-weight: 500; }
+.gutter { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+/* ---------- HERO ---------- */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--rule); min-height: 640px; height: clamp(640px, 92vh, 860px);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-inner { position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: auto 1fr auto; max-width: 1320px; margin: 0 auto; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px; border-bottom: 1px solid var(--rule); }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand svg { width: 30px; height: 30px; }
+.wordmark { font-family: var(--f-pixel); font-size: 22px; letter-spacing: 0.02em; line-height: 1; }
+.nav-links { display: flex; gap: 28px; }
+.nav-links a { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); text-decoration: none; }
+.nav-links a sup { color: var(--ink-3); font-size: 9px; margin-left: 3px; }
+.nav-links a:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--rule-strong); padding: 11px 16px; color: var(--ink); background: transparent; cursor: pointer; }
+.btn:hover { border-color: var(--ink-2); }
+.btn.solid { background: var(--ink); color: var(--void); border-color: var(--ink); }
+.btn.solid .arr { background: var(--signal); color: var(--void); margin: -11px -16px -11px 6px; padding: 11px 14px; }
+.hero-main { display: grid; align-content: center; gap: 22px; max-width: 640px; padding-block: 32px; }
+.hero h1 { font-family: var(--f-pixel-round); font-weight: 400; font-size: clamp(40px, 6.4vw, 84px); line-height: 1.02; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.hero h1 .dim { color: var(--ink-2); }
+.hero p { margin: 0; color: var(--ink-2); font-size: 17px; max-width: 46ch; }
+.ctas { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.figtag { position: absolute; top: 96px; right: max(20px, env(safe-area-inset-right, 0px)); text-align: right; display: grid; gap: 4px; z-index: 1; }
+.readouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); background: rgba(5,6,7,0.72); backdrop-filter: blur(6px); }
+.readouts > div { padding: 16px 18px; border-right: 1px solid var(--rule); display: grid; gap: 6px; min-width: 0; }
+.readouts > div:last-child { border-right: 0; }
+.readouts .v { font-family: var(--f-pixel); font-size: clamp(20px, 2.4vw, 28px); font-variant-numeric: tabular-nums; }
+.readouts .v small { font-size: 0.55em; color: var(--ink-2); margin-left: 4px; }
+.live { display: inline-flex; align-items: center; gap: 8px; }
+.live::before { content: ""; width: 6px; height: 6px; background: var(--alert); border-radius: 50%; animation: blink 1.6s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+
+/* ---------- KIT ---------- */
+main { max-width: 1320px; margin: 0 auto; }
+.sec { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; padding-block: 72px; border-bottom: 1px solid var(--rule); }
+.sec-head { display: grid; gap: 10px; align-content: start; }
+.sec-head h2 { font-family: var(--f-pixel); font-weight: 400; font-size: 26px; letter-spacing: 0.02em; margin: 0; }
+.sec-body { display: grid; gap: 28px; min-width: 0; }
+.lede { color: var(--ink-2); max-width: 62ch; margin: 0; font-size: 16px; }
+.lede strong { color: var(--ink); font-weight: 500; }
+
+.names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--rule); }
+.names > div { padding: 22px; border-right: 1px solid var(--rule); display: grid; gap: 10px; align-content: start; min-width: 0; }
+.names > div:last-child { border-right: 0; }
+.names .n { font-family: var(--f-pixel); font-size: 30px; letter-spacing: 0.04em; }
+.names .pick { background: var(--panel); }
+.names .pick .label::after { content: " · ÖNERİLEN"; color: var(--signal); }
+.names p { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+.logo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule); }
+.logo-cell { aspect-ratio: 4/3; max-width: 100%; display: grid; place-items: center; border-right: 1px solid var(--rule); position: relative; min-width: 0; }
+.logo-cell:last-child { border-right: 0; }
+.logo-cell .label { position: absolute; left: 14px; top: 12px; }
+.logo-cell.light { background: var(--ink); color: var(--void); }
+.logo-cell.light .label { color: #6b7279; }
+.lockup { display: flex; align-items: center; gap: 16px; }
+.lockup svg { width: 56px; height: 56px; }
+.lockup .wordmark { font-size: 44px; }
+.mark-big svg { width: 132px; height: 132px; }
+.name-mark { width: 44px; height: 44px; }
+.sizes { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.mark-anatomy { color: var(--ink-2); font-size: 14px; margin: 0; max-width: 62ch; }
+
+.type-rows { display: grid; border-top: 1px solid var(--rule); }
+.type-row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding-block: 22px; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.type-row .meta { display: grid; gap: 4px; }
+.type-row .meta span:last-child { color: var(--ink-3); font-size: 13px; }
+.spec { overflow-wrap: anywhere; min-width: 0; }
+.s-square { font-family: var(--f-pixel); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; }
+.s-circle { font-family: var(--f-pixel-round); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; }
+.s-grid { font-family: var(--f-pixel-grid); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; }
+.s-line { font-family: var(--f-pixel-line); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; }
+.s-sans { font-family: var(--f-sans); font-size: 20px; color: var(--ink-2); max-width: 52ch; }
+.s-mono { font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border: 1px solid var(--rule); }
+.sw { border-right: 1px solid var(--rule); display: grid; min-width: 0; }
+.sw:last-child { border-right: 0; }
+.sw .chip { height: 110px; border-bottom: 1px solid var(--rule); }
+.sw .info { padding: 12px 14px; display: grid; gap: 2px; }
+.sw .info b { font-weight: 500; font-size: 14px; }
+.sw .info span { font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); }
+.ratio { display: flex; height: 10px; border: 1px solid var(--rule); }
+.ratio div { height: 100%; }
+
+.ui-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
+.market { border: 1px solid var(--rule-strong); background: var(--panel); display: grid; min-width: 0; }
+.market-top { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.market-q { padding: 20px 16px 8px; font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+.market-odds { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); margin: 12px 16px; border: 1px solid var(--rule); }
+.odd { background: var(--void); padding: 14px; display: grid; gap: 4px; }
+.odd .p { font-family: var(--f-pixel); font-size: 34px; font-variant-numeric: tabular-nums; }
+.odd.yes .p { color: var(--signal-soft); }
+.market-feed { border-top: 1px solid var(--rule); padding: 12px 16px; display: grid; gap: 6px; font-family: var(--f-mono); font-size: 12px; color: var(--ink-2); }
+.market-feed .row { display: grid; grid-template-columns: 90px 1fr auto; gap: 10px; }
+.market-feed .row .ok { color: var(--signal-soft); }
+.market-feed .row .bad { color: var(--alert); }
+.stack { display: grid; gap: 20px; align-content: start; min-width: 0; }
+.reporter { border: 1px solid var(--rule-strong); padding: 16px; display: grid; gap: 12px; }
+.reporter-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.reporter-id { font-family: var(--f-pixel); font-size: 22px; }
+.tag { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; border: 1px solid var(--rule-strong); padding: 3px 7px; color: var(--ink-2); }
+.tag.sig { border-color: var(--signal); color: var(--signal-soft); }
+.kv { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.kv > div { background: var(--void); padding: 10px; display: grid; gap: 2px; }
+.kv .v { font-family: var(--f-pixel); font-size: 18px; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--rule); position: relative; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--signal); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.voice { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); }
+.voice > div { padding: 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.voice > div:first-child { border-right: 1px solid var(--rule); }
+.voice ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: var(--ink-2); }
+.voice .say { color: var(--ink); }
+.tagline-list { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.tagline-list div { display: grid; grid-template-columns: 60px 1fr; gap: 16px; padding-block: 16px; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.tagline-list .t { font-family: var(--f-pixel-round); font-size: clamp(22px, 3vw, 32px); line-height: 1.15; }
+
+.motion { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--rule); }
+.motion > div { padding: 18px; border-right: 1px solid var(--rule); display: grid; gap: 8px; align-content: start; min-width: 0; }
+.motion > div:last-child { border-right: 0; }
+.motion p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.demo-ping { height: 90px; display: grid; place-items: center; position: relative; }
+.demo-ping span { width: 8px; height: 8px; background: var(--signal); border-radius: 50%; position: relative; }
+.demo-ping span::after { content: ""; position: absolute; inset: -4px; border: 1px solid var(--signal); border-radius: 50%; animation: ping 2s ease-out infinite; }
+@keyframes ping { from { transform: scale(0.6); opacity: 1; } to { transform: scale(5); opacity: 0; } }
+.demo-scan { height: 90px; position: relative; overflow: hidden; background-image: radial-gradient(var(--rule-strong) 1px, transparent 1px); background-size: 8px 8px; }
+.demo-scan::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--signal-dim), transparent); animation: scan 2.4s linear infinite; }
+@keyframes scan { from { left: -40%; } to { left: 100%; } }
+.demo-count { height: 90px; display: grid; place-items: center; font-family: var(--f-pixel); font-size: 40px; font-variant-numeric: tabular-nums; }
+
+footer { max-width: 1320px; margin: 0 auto; padding-block: 40px 56px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .sec { grid-template-columns: 1fr; gap: 24px; padding-block: 56px; }
+  .names, .logo-grid, .motion { grid-template-columns: 1fr; }
+  .names > div, .logo-cell, .motion > div { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .names > div:last-child, .logo-cell:last-child, .motion > div:last-child { border-bottom: 0; }
+  .ui-grid, .voice { grid-template-columns: 1fr; }
+  .voice > div:first-child { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .type-row { grid-template-columns: 1fr; gap: 10px; }
+  .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .readouts > div:nth-child(2) { border-right: 0; }
+  .readouts > div:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+  .figtag { display: none; }
+  .hero { height: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+__SYMBOLS__
+
+<header class="hero">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="hero-inner gutter">
+    <nav class="nav">
+      <a class="brand" href="#top" aria-label="Isobar"><svg><use href="#mark-isobar"/></svg><span class="wordmark">isobar</span></a>
+      <div class="nav-links">
+        <a href="#names">Markets<sup>01</sup></a><a href="#logo">Network<sup>02</sup></a><a href="#ui">Reporters<sup>03</sup></a><a href="#ui">Vault<sup>04</sup></a>
+      </div>
+      <a class="btn" href="#ui">Launch app</a>
+    </nav>
+    <div class="hero-main">
+      <span class="label"><b>(01)</b> Live / 1,284 stations / 312 markets open</span>
+      <h1>Markets that settle<br><span class="dim">on the real world.</span></h1>
+      <p>Trade the temperature in Tokyo, the rain in London, the queue outside a stadium. Every market resolves from a quorum of sensors and people who staked on telling the truth.</p>
+      <div class="ctas">
+        <a class="btn solid" href="#ui">Trade a market <span class="arr">→</span></a>
+        <a class="btn" href="#logo">Run a station ↗</a>
+      </div>
+    </div>
+    <div class="readouts">
+      <div><span class="label">Stations online</span><span class="v" data-count="1284">0</span></div>
+      <div><span class="label">Markets settled</span><span class="v" data-count="48210">0</span></div>
+      <div><span class="label">Paid to reporters</span><span class="v"><span data-count="912" data-prefix="$">0</span><small>K</small></span></div>
+      <div><span class="label live">Median settle</span><span class="v"><span data-count="2.4" data-dec="1">0</span><small>s</small></span></div>
+    </div>
+  </div>
+  <div class="figtag"><span class="label"><b>FIG. 01</b> / Pressure system / Live isobars</span><span class="label">Grid 8 px / k = 5 / hPa</span></div>
+</header>
+
+<main class="gutter">
+
+  <section class="sec" id="names">
+    <div class="sec-head"><span class="label">01 / Name</span><h2>İsim</h2></div>
+    <div class="sec-body">
+      <p class="lede"><strong>isobar</strong>, hava haritasında aynı basıncı okuyan noktaları birleştiren çizgi. Protokolün yaptığı iş de bu: farklı sensörlerin ve insanların okumasını tek bir uzlaşı değerine bağlamak ve piyasayı o değere göre kapatmak. Wordmark her zaman küçük harf yazılır; cümle içinde "Isobar".</p>
+      <div class="names">
+        <div class="pick"><span class="label">Seçilen</span><span class="n">isobar</span><p>Tek kelime, iki hece, her dilde aynı okunuyor. Logo ve hero aynı fikirden çıkıyor: halkalar ölçümler, merkezdeki kare uzlaşı.</p></div>
+        <div><span class="label">Yedek</span><span class="n">kelvin</span><p>Mutlak sıcaklık birimi. Sadece sıcaklık piyasası gibi algılanma riski var.</p></div>
+        <div><span class="label">Yedek</span><span class="n">readout</span><p>Sensör okuması. Mekanizmayı anlatıyor ama görsel olarak daha zayıf.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="logo">
+    <div class="sec-head"><span class="label">02 / Mark</span><h2>Logo</h2></div>
+    <div class="sec-body">
+      <div class="logo-grid">
+        <div class="logo-cell"><span class="label">Lockup / Dark</span><div class="lockup"><svg><use href="#mark-isobar"/></svg><span class="wordmark">isobar</span></div></div>
+        <div class="logo-cell mark-big"><span class="label">Mark / 32×32</span><svg><use href="#mark-isobar"/></svg></div>
+        <div class="logo-cell light"><span class="label">Lockup / Light · mono</span><div class="lockup"><svg><use href="#mark-isobar-mono"/></svg><span class="wordmark">isobar</span></div></div>
+      </div>
+      <p class="mark-anatomy">İşaret 32×32 piksel ızgarada üç düzensiz isobar halkasından oluşuyor. Her halka tek piksel kalınlığında basamaklı bir çizgi, tıpkı bir hava haritasının piksel ekranda çizilmiş hali. Halkalar tam iç içe değil; içe doğru hafifçe sola ve aşağı kayıyor, çünkü gerçek basınç sistemleri simetrik değil. Renk soldaki beyazdan sağ üstteki sinyal mavisine akıyor ve dış halkada en güçlü. Merkezdeki 2×2 mavi kare uzlaşı değeri, yani piyasayı kapatan okuma.</p>
+      <div class="names">
+        <div><span class="label">Küçük boyut</span><div class="sizes"><svg style="width:16px;height:16px"><use href="#mark-isobar"/></svg><svg style="width:24px;height:24px"><use href="#mark-isobar"/></svg><svg style="width:32px;height:32px"><use href="#mark-isobar"/></svg><svg style="width:64px;height:64px"><use href="#mark-isobar"/></svg></div><p>Piksel ızgara 32'nin katlarında en keskin görünür: 16, 32, 64, 128.</p></div>
+        <div><span class="label">Boşluk</span><p>Logonun etrafında en az bir halka aralığı (işaret genişliğinin ~%15'i) boş kalır. Wordmark ile işaret arası, işaret yüksekliğinin 1/3'ü.</p></div>
+        <div><span class="label">Yapılmaz</span><p>Halkaları düzgün daireye çevirmek, gölge veya parlama eklemek, mavi yerine başka renk kullanmak, wordmark'ı büyük harf yazmak.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="type">
+    <div class="sec-head"><span class="label">03 / Type</span><h2>Tipografi</h2></div>
+    <div class="sec-body">
+      <p class="lede">Ağırlık Geist Pixel'de. Dört varyantın her birinin bir işi var; uzun metin ise Geist Sans ile okunur kalır. Etiketler Geist Mono, büyük harf, geniş aralık.</p>
+      <div class="type-rows">
+        <div class="type-row"><div class="meta"><span class="label"><b>Pixel Circle</b></span><span>Başlıklar, slogan</span></div><div class="spec s-circle">Settled by sensors.</div></div>
+        <div class="type-row"><div class="meta"><span class="label"><b>Pixel Square</b></span><span>Wordmark, sayılar, oranlar</span></div><div class="spec s-square">isobar 68¢ 14.6°C</div></div>
+        <div class="type-row"><div class="meta"><span class="label"><b>Pixel Grid</b></span><span>Veri ekranları, büyük göstergeler</span></div><div class="spec s-grid">1,284 STATIONS</div></div>
+        <div class="type-row"><div class="meta"><span class="label"><b>Pixel Line</b></span><span>İkincil vurgu, kodlar</span></div><div class="spec s-line">CELL 8A1F / K=5</div></div>
+        <div class="type-row"><div class="meta"><span class="label"><b>Geist Sans</b></span><span>Gövde metni, arayüz</span></div><div class="spec s-sans">Every market resolves from a quorum of sensors and people who staked on telling the truth.</div></div>
+        <div class="type-row"><div class="meta"><span class="label"><b>Geist Mono</b></span><span>Etiketler, FIG. numaraları, tablolar</span></div><div class="spec s-mono">FIG. 02 / LONDON / RES 7 / 14:00 UTC</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="color">
+    <div class="sec-head"><span class="label">04 / Color</span><h2>Renk</h2></div>
+    <div class="sec-body">
+      <p class="lede">Neredeyse tamamen tek renk. Mavi sinyal sadece "doğrulanmış okuma" ve "EVET" için; turuncu sadece canlı ve uyarı durumları için. Ekranın %90'ı siyah ve gri.</p>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:var(--void)"></div><div class="info"><b>Void</b><span>#050607</span></div></div>
+        <div class="sw"><div class="chip" style="background:var(--panel)"></div><div class="info"><b>Panel</b><span>#0C0E10</span></div></div>
+        <div class="sw"><div class="chip" style="background:var(--rule-strong)"></div><div class="info"><b>Rule</b><span>#2E343A</span></div></div>
+        <div class="sw"><div class="chip" style="background:var(--ink-2)"></div><div class="info"><b>Ink 2</b><span>#9AA3AB</span></div></div>
+        <div class="sw"><div class="chip" style="background:var(--ink)"></div><div class="info"><b>Ink</b><span>#ECEEF0</span></div></div>
+        <div class="sw"><div class="chip" style="background:var(--signal)"></div><div class="info"><b>Signal</b><span>#4C7DFF</span></div></div>
+        <div class="sw"><div class="chip" style="background:var(--alert)"></div><div class="info"><b>Live</b><span>#FFB65C</span></div></div>
+      </div>
+      <div style="display:grid;gap:8px"><span class="label">Kullanım oranı</span>
+        <div class="ratio"><div style="width:72%;background:var(--void)"></div><div style="width:14%;background:var(--panel)"></div><div style="width:9%;background:var(--ink)"></div><div style="width:4%;background:var(--signal)"></div><div style="width:1%;background:var(--alert)"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="ui">
+    <div class="sec-head"><span class="label">05 / Interface</span><h2>Arayüz</h2></div>
+    <div class="sec-body">
+      <p class="lede">Arayüz bir ölçüm cihazı gibi davranır: kartlar yerine ince çizgilerle bölünmüş paneller, köşesiz kutular, her değerin yanında birimi ve kaynağı.</p>
+      <div class="ui-grid">
+        <article class="market">
+          <div class="market-top"><span class="label"><b>MKT-0412</b> / London / Temp</span><span class="label live">Closes 14:00 UTC</span></div>
+          <div class="market-q">Will London read above 15.0°C at 14:00?</div>
+          <div class="market-odds">
+            <div class="odd yes"><span class="label">Yes</span><span class="p">68¢</span></div>
+            <div class="odd"><span class="label">No</span><span class="p">32¢</span></div>
+          </div>
+          <div class="market-feed">
+            <span class="label">Reporter quorum / k = 5</span>
+            <div class="row"><span>ST-0142</span><span>Sensor / Camden</span><span class="ok">15.4°C</span></div>
+            <div class="row"><span>ST-0087</span><span>Sensor / Islington</span><span class="ok">15.2°C</span></div>
+            <div class="row"><span>ST-0311</span><span>Sensor / Hackney</span><span class="ok">15.6°C</span></div>
+            <div class="row"><span>ST-0029</span><span>Sensor / Soho</span><span class="bad">11.0°C · slashed</span></div>
+            <div class="row"><span>ST-0198</span><span>Sensor / Bow</span><span class="ok">15.3°C</span></div>
+            <div class="row"><span>MEDIAN</span><span>Settled YES</span><span class="ok">15.3°C</span></div>
+          </div>
+        </article>
+        <div class="stack">
+          <div class="reporter">
+            <div class="reporter-head"><span class="reporter-id">ST-0142</span><span class="tag sig">Sensor · verified</span></div>
+            <div class="kv">
+              <div><span class="label">Stake</span><span class="v">250</span></div>
+              <div><span class="label">Accuracy</span><span class="v">99.2%</span></div>
+              <div><span class="label">Earned</span><span class="v">$84</span></div>
+            </div>
+            <div style="display:grid;gap:6px"><span class="label">Vault loan repaid / 62%</span><div class="bar"><i style="width:62%"></i></div></div>
+          </div>
+          <div class="reporter">
+            <div class="reporter-head"><span class="reporter-id">RQ-2207</span><span class="tag">Human · 2 of 3</span></div>
+            <p style="margin:0">Is the café at 41 Rue Oberkampf open right now?</p>
+            <div class="kv">
+              <div><span class="label">Bounty</span><span class="v">$4</span></div>
+              <div><span class="label">Answers</span><span class="v">2/3</span></div>
+              <div><span class="label">From</span><span class="v">AGENT</span></div>
+            </div>
+          </div>
+          <div class="btn-row"><a class="btn solid" href="#ui">Buy yes <span class="arr">→</span></a><a class="btn" href="#ui">Report</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="voice">
+    <div class="sec-head"><span class="label">06 / Voice</span><h2>Ses tonu</h2></div>
+    <div class="sec-body">
+      <div class="tagline-list">
+        <div><span class="label">T1</span><span class="t">Markets that settle on the real world.</span></div>
+        <div><span class="label">T2</span><span class="t">The world is the oracle.</span></div>
+        <div><span class="label">T3</span><span class="t">Settled by sensors. Paid to the people who run them.</span></div>
+      </div>
+      <div class="voice">
+        <div><span class="label"><b>Böyle konuşur</b></span><ul><li class="say">Ölçü birimiyle konuşur: "14.6°C", "k = 5", "2.4 s".</li><li class="say">Kısa, düz cümleler; mühendis notu gibi.</li><li class="say">Her iddianın kaynağı var: hangi istasyon, hangi hücre.</li></ul></div>
+        <div><span class="label"><b>Böyle konuşmaz</b></span><ul><li>"Revolutionary", "next-gen", "to the moon"</li><li>Emoji ve ünlem</li><li>Kumar dili: "bet big", "win big"</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="motion">
+    <div class="sec-head"><span class="label">07 / Motion</span><h2>Hareket</h2></div>
+    <div class="sec-body">
+      <div class="motion">
+        <div><div class="demo-ping"><span></span></div><span class="label"><b>Ping</b></span><p>Bir raportör okuma gönderdiğinde. Tek halka, 2 sn.</p></div>
+        <div><div class="demo-scan"></div><span class="label"><b>Scan</b></span><p>Piyasa çözülürken nokta ızgarasında geçen tarama.</p></div>
+        <div><div class="demo-count" id="tick">15.3°C</div><span class="label"><b>Count</b></span><p>Sayılar adım adım değil, ölçüm gibi akarak gelir.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="gutter"><span class="label">Isobar brand kit / v0.2 / Fonts: Geist Pixel, Geist, Geist Mono (SIL OFL)</span><span class="label">Rakamlar örnek, gerçek ağ verisi değildir</span></footer>
+
+<script>
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ---- count-up readouts
+  const fmt = (v, dec) => v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  document.querySelectorAll('[data-count]').forEach((el, i) => {
+    const target = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || '0', 10), pre = el.dataset.prefix || '';
+    if (reduce) { el.textContent = pre + fmt(target, dec); return; }
+    const dur = 1500 + i * 90, start = performance.now() + 300 + i * 90;
+    const step = t => { const p = Math.min(1, Math.max(0, (t - start) / dur)); const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = pre + fmt(target * e, dec); if (p < 1) requestAnimationFrame(step); };
+    el.textContent = pre + fmt(target, dec); // rest state visible
+    requestAnimationFrame(step);
+  });
+  // ---- ticking temperature demo
+  const tick = document.getElementById('tick'); let tv = 15.3;
+  if (!reduce) setInterval(() => { tv += (Math.random() - 0.5) * 0.2; tick.textContent = tv.toFixed(1) + '°C'; }, 900);
+
+  // ---- hero: the logo, alive. Stepped pixel isobars breathe out of the consensus square.
+  // Same ring math as brand/build.py: irregular radius r(theta), 1-cell stepped outlines on a pixel grid.
+  const cv = document.getElementById('field'), ctx = cv.getContext('2d');
+  const INK = [236, 238, 240], SIG = [76, 125, 255], ALERT = [255, 182, 92];
+  let W = 0, H = 0, dpr = 1, C = 8, cols = 0, rows = 0, cx = 0, cy = 0, Rmax = 0;
+  let sArr = null, thArr = null;
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const resize = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    C = W < 700 ? 6 : 8; cols = Math.ceil(W / C); rows = Math.ceil(H / C);
+    sArr = new Float32Array(cols * rows); thArr = new Float32Array(cols * rows);
+  };
+  resize(); window.addEventListener('resize', resize);
+  cv.parentElement.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); pointer.tx = ((e.clientX - r.left) / r.width - 0.5) * 2; pointer.ty = ((e.clientY - r.top) / r.height - 0.5) * 2; });
+  const rScale = (th, t) => 1 + 0.10 * Math.sin(2 * th + 0.6 + t * 0.21) + 0.07 * Math.sin(3 * th + 2.1 - t * 0.17) + 0.035 * Math.sin(5 * th + 0.3 + t * 0.33);
+  const mix = (a, b, k) => [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * k));
+  const SPACING = 4.2;            // cells between rings, as in the logo
+  const SPEED = 0.55;             // cells per second outward
+  const stations = Array.from({ length: 7 }, (_, i) => ({ th: (i / 7) * Math.PI * 2 + 0.4, ring: 2 + (i % 3), id: 'ST-' + String(120 + i * 113).padStart(4, '0') }));
+  let lastSettle = -10, flash = 0;
+  const draw = (time) => {
+    const t = time / 1000;
+    pointer.x += (pointer.tx - pointer.x) * 0.04; pointer.y += (pointer.ty - pointer.y) * 0.04;
+    const desktop = W > 900;
+    cx = (desktop ? W * 0.70 : W * 0.5) / C + pointer.x * 1.5;
+    cy = (desktop ? H * 0.47 : H * 0.62) / C + pointer.y * 1.5;
+    Rmax = Math.min(desktop ? H * 0.62 : W * 0.75, 560) / C;
+    ctx.clearRect(0, 0, W, H);
+    // faint pixel grid
+    ctx.fillStyle = 'rgba(46,52,58,0.35)';
+    for (let i = 0; i < cols; i += 2) for (let j = 0; j < rows; j += 2) ctx.fillRect(i * C + C / 2 - 0.5, j * C + C / 2 - 0.5, 1, 1);
+    // normalised distance field
+    const i0 = Math.max(0, Math.floor(cx - Rmax * 1.35)), i1 = Math.min(cols - 1, Math.ceil(cx + Rmax * 1.35));
+    const j0 = Math.max(0, Math.floor(cy - Rmax * 1.35)), j1 = Math.min(rows - 1, Math.ceil(cy + Rmax * 1.35));
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const x = i + 0.5 - cx, y = j + 0.5 - cy, th = Math.atan2(y, x);
+      sArr[j * cols + i] = Math.hypot(x, y) / rScale(th, t); thArr[j * cols + i] = th;
+    }
+    // rings: levels drift outward; a new ring is born at the core every SPACING/SPEED seconds
+    const phase = (t * SPEED) % SPACING;
+    const levels = [];
+    for (let L = phase + 1.6; L < Rmax; L += SPACING) levels.push(L);
+    const S = (i, j) => (i < i0 || i > i1 || j < j0 || j > j1) ? 1e9 : sArr[j * cols + i];
+    for (const L of levels) {
+      const life = L / Rmax, fade = life < 0.12 ? life / 0.12 : life > 0.8 ? Math.max(0, (1 - life) / 0.2) : 1;
+      const strength = 0.35 + 0.65 * life;
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+        const v = sArr[j * cols + i];
+        if (v >= L || v < L - 1.6) continue;
+        if (S(i + 1, j) < L && S(i - 1, j) < L && S(i, j + 1) < L && S(i, j - 1) < L) continue;
+        const th = thArr[j * cols + i];
+        const k = Math.min(1, Math.pow(Math.max(0, Math.cos(th + 0.61)), 1.4) * strength);
+        const c = mix(INK, SIG, k);
+        ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${0.92 * fade})`;
+        ctx.fillRect(i * C, j * C, C, C);
+      }
+    }
+    // consensus core (2x2 cells) with settlement flash
+    if (t - lastSettle > 4.5) { lastSettle = t; flash = 1; }
+    flash = Math.max(0, flash - 0.012);
+    const core = mix(SIG, ALERT, flash);
+    ctx.fillStyle = `rgb(${core[0]},${core[1]},${core[2]})`;
+    ctx.fillRect(Math.floor(cx - 1) * C, Math.floor(cy - 1) * C, C * 2, C * 2);
+    if (flash > 0) {
+      const rr = (1 - flash) * Rmax * C * 0.9;
+      ctx.strokeStyle = `rgba(255,182,92,${flash * 0.7})`; ctx.lineWidth = 1;
+      ctx.strokeRect(Math.floor(cx) * C - rr, Math.floor(cy) * C - rr, rr * 2, rr * 2);
+    }
+    // stations sit on the isobars and read them
+    ctx.font = '10px "Geist Mono", monospace';
+    stations.forEach((st, n) => {
+      const L = st.ring * SPACING * 0.92, r = L * rScale(st.th, t);
+      const px = Math.round(cx + Math.cos(st.th) * r) * C, py = Math.round(cy + Math.sin(st.th) * r) * C;
+      if (px < 0 || px > W || py < 0 || py > H) return;
+      ctx.strokeStyle = 'rgba(236,238,240,0.85)'; ctx.strokeRect(px - C * 0.5 + 0.5, py - C * 0.5 + 0.5, C * 2 - 1, C * 2 - 1);
+      if (flash > 0.4 && n < 5) { ctx.strokeStyle = `rgba(76,125,255,${(flash - 0.4) * 1.4})`; ctx.beginPath(); ctx.moveTo(px + C / 2, py + C / 2); ctx.lineTo(Math.floor(cx) * C, Math.floor(cy) * C); ctx.stroke(); }
+      if (n < 4 && W > 700) {
+        const hpa = (1013 - st.ring * 4 + Math.sin(t * 0.7 + n) * 0.6).toFixed(1);
+        ctx.fillStyle = 'rgba(154,163,171,0.95)'; ctx.fillText(`${st.id} · ${hpa} hPa`, px + C * 2 + 6, py + C);
+      }
+    });
+    if (flash > 0.2 && W > 600) { ctx.fillStyle = `rgba(255,182,92,${flash})`; ctx.fillText('MKT SETTLED · MEDIAN OF 5', Math.floor(cx + 2) * C + 10, Math.floor(cy - 2) * C); }
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+})();
+</script>
