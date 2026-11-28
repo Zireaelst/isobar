@@ -1,7 +1,7 @@
 "use client";
 
-import { SiteHeader } from "./components/site-header";
-import { MarketsList } from "./components/markets-list";
+import { SiteHeader } from "../components/site-header";
+import { MarketsList } from "../components/markets-list";
 
 export default function Home() {
   return (
