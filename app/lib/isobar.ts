@@ -13,6 +13,12 @@ import {
   getRequestDecoder,
   type Reporter,
   type Request,
+  REPORTER_DISCRIMINATOR,
+  fetchMaybeCreditVault,
+  fetchMaybeRewardPool,
+  findRewardPoolPda,
+  findVaultPda,
+  getReporterDecoder,
 } from "../generated/isobar";
 import type { SolanaClient } from "./solana-client";
 
@@ -137,4 +143,53 @@ export async function evidenceHash(photo: File | null, lat: number, lon: number,
 
 export function toHex(bytes: Uint8Array) {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// ---- Network ------------------------------------------------------------------
+
+
+export type ReporterWithAddress = { address: Address; data: Reporter };
+
+export async function fetchReporters(client: SolanaClient): Promise<ReporterWithAddress[]> {
+  const accounts = await client.rpc
+    .getProgramAccounts(ISOBAR_PROGRAM_ADDRESS, {
+      encoding: "base64",
+      commitment: "confirmed",
+      filters: [
+        { memcmp: { offset: 0n, bytes: getBase58Decoder().decode(REPORTER_DISCRIMINATOR) as never, encoding: "base58" } },
+      ],
+    })
+    .send();
+  const decoder = getReporterDecoder();
+  return accounts.map((a) => ({ address: a.pubkey, data: decoder.decode(getBase64Encoder().encode(a.account.data[0])) }));
+}
+
+export type NetworkStats = {
+  stations: number;
+  humans: number;
+  marketsSettled: number;
+  marketsLive: number;
+  paidToReporters: bigint;
+  vaultDeposits: bigint;
+};
+
+export async function fetchNetworkStats(client: SolanaClient): Promise<NetworkStats> {
+  const [reporters, markets, [poolPda], [vaultPda]] = await Promise.all([
+    fetchReporters(client),
+    fetchMarkets(client),
+    findRewardPoolPda(),
+    findVaultPda(),
+  ]);
+  const [pool, vault] = await Promise.all([
+    fetchMaybeRewardPool(client.rpc, poolPda, { commitment: "confirmed" }),
+    fetchMaybeCreditVault(client.rpc, vaultPda, { commitment: "confirmed" }),
+  ]);
+  return {
+    stations: reporters.filter((r) => r.data.kind === REPORTER_KIND.SENSOR).length,
+    humans: reporters.filter((r) => r.data.kind === REPORTER_KIND.HUMAN).length,
+    marketsSettled: markets.filter((m) => m.data.status !== STATUS.OPEN).length,
+    marketsLive: markets.filter((m) => m.data.status === STATUS.OPEN).length,
+    paidToReporters: pool.exists ? pool.data.totalOut : 0n,
+    vaultDeposits: vault.exists ? vault.data.totalDeposits : 0n,
+  };
 }
