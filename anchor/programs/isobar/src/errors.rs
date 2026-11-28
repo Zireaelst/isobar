@@ -58,4 +58,10 @@ pub enum IsobarError {
     RequestTooEarly,
     #[msg("Requester account does not match")]
     RequesterMismatch,
+    #[msg("Only the admin can do this")]
+    Unauthorized,
+    #[msg("Repayment share must be between 10% and 100%")]
+    InvalidShare,
+    #[msg("Amount must be greater than zero")]
+    InvalidAmount,
 }

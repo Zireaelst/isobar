@@ -145,3 +145,36 @@ pub struct Request {
     pub answers: Vec<AnswerEntry>,
     pub bump: u8,
 }
+
+/// LP capital that finances reporter stakes. Holds the SOL itself.
+#[account]
+#[derive(InitSpace)]
+pub struct CreditVault {
+    pub total_deposits: u64,
+    /// Principal currently lent to reporters.
+    pub outstanding: u64,
+    /// Principal paid back from reporter rewards.
+    pub repaid: u64,
+    pub loans: u32,
+    pub bump: u8,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct LpPosition {
+    pub owner: Pubkey,
+    pub deposited: u64,
+    pub bump: u8,
+}
+
+/// A reporter's stake loan. Repaid automatically: `share_bps` of every reward claim goes to the vault
+/// until `repaid == principal`.
+#[account]
+#[derive(InitSpace)]
+pub struct Loan {
+    pub reporter: Pubkey,
+    pub principal: u64,
+    pub repaid: u64,
+    pub share_bps: u16,
+    pub bump: u8,
+}

@@ -347,18 +347,109 @@ pub mod isobar {
         Ok(())
     }
 
-    /// A reporter withdraws the fees and slashed stake it earned for accurate reports.
+    /// A reporter withdraws the fees, bounties and slashed stake it earned. If the reporter has a stake
+    /// loan, `share_bps` of the claim goes to the credit vault first, until the loan is repaid.
     pub fn claim_rewards(ctx: Context<ClaimRewards>) -> Result<()> {
         let amount = ctx.accounts.reporter.rewards_owed;
         require!(amount > 0, IsobarError::NothingToClaim);
-        move_lamports(
-            &ctx.accounts.reward_pool.to_account_info(),
-            &ctx.accounts.owner.to_account_info(),
-            amount,
-        )?;
+
+        let mut repay: u64 = 0;
+        let loan_info = ctx.accounts.loan.to_account_info();
+        if loan_info.owner == &crate::ID && !loan_info.data_is_empty() {
+            let mut loan = Loan::try_deserialize(&mut &loan_info.try_borrow_data()?[..])?;
+            let outstanding = loan.principal.saturating_sub(loan.repaid);
+            if outstanding > 0 {
+                let share = (amount as u128)
+                    .checked_mul(loan.share_bps as u128)
+                    .ok_or(IsobarError::Overflow)?
+                    .checked_div(BPS as u128)
+                    .ok_or(IsobarError::Overflow)? as u64;
+                repay = share.min(outstanding);
+                loan.repaid = loan.repaid.checked_add(repay).ok_or(IsobarError::Overflow)?;
+                loan.try_serialize(&mut &mut loan_info.try_borrow_mut_data()?[..])?;
+                let vault = &mut ctx.accounts.vault;
+                vault.repaid = vault.repaid.checked_add(repay).ok_or(IsobarError::Overflow)?;
+                vault.outstanding = vault.outstanding.saturating_sub(repay);
+            }
+        }
+
+        let pool_info = ctx.accounts.reward_pool.to_account_info();
+        move_lamports(&pool_info, &ctx.accounts.vault.to_account_info(), repay)?;
+        move_lamports(&pool_info, &ctx.accounts.owner.to_account_info(), amount - repay)?;
         ctx.accounts.reporter.rewards_owed = 0;
         let pool = &mut ctx.accounts.reward_pool;
         pool.total_out = pool.total_out.checked_add(amount).ok_or(IsobarError::Overflow)?;
+        Ok(())
+    }
+
+    /// Admin: create the credit vault that LPs fund.
+    pub fn init_vault(ctx: Context<InitVault>) -> Result<()> {
+        let vault = &mut ctx.accounts.vault;
+        vault.total_deposits = 0;
+        vault.outstanding = 0;
+        vault.repaid = 0;
+        vault.loans = 0;
+        vault.bump = ctx.bumps.vault;
+        Ok(())
+    }
+
+    /// An LP adds SOL to the credit vault.
+    pub fn deposit_lp(ctx: Context<DepositLp>, amount: u64) -> Result<()> {
+        require!(amount > 0, IsobarError::InvalidAmount);
+        transfer(
+            CpiContext::new(
+                System::id(),
+                Transfer {
+                    from: ctx.accounts.owner.to_account_info(),
+                    to: ctx.accounts.vault.to_account_info(),
+                },
+            ),
+            amount,
+        )?;
+        let vault = &mut ctx.accounts.vault;
+        vault.total_deposits = vault.total_deposits.checked_add(amount).ok_or(IsobarError::Overflow)?;
+        let lp = &mut ctx.accounts.lp_position;
+        if lp.owner == Pubkey::default() {
+            lp.owner = ctx.accounts.owner.key();
+            lp.bump = ctx.bumps.lp_position;
+        }
+        lp.deposited = lp.deposited.checked_add(amount).ok_or(IsobarError::Overflow)?;
+        Ok(())
+    }
+
+    /// Register as a reporter with the minimum stake financed by the credit vault.
+    /// The owner pays only account rent; `share_bps` of future rewards repays the loan.
+    pub fn register_with_loan(ctx: Context<RegisterWithLoan>, kind: u8, cell: u64, share_bps: u16) -> Result<()> {
+        require!(kind == REPORTER_SENSOR || kind == REPORTER_HUMAN, IsobarError::InvalidKind);
+        require!((1_000..=10_000).contains(&share_bps), IsobarError::InvalidShare);
+        let stake = ctx.accounts.config.min_stake;
+        move_lamports(
+            &ctx.accounts.vault.to_account_info(),
+            &ctx.accounts.reporter.to_account_info(),
+            stake,
+        )?;
+
+        let reporter = &mut ctx.accounts.reporter;
+        reporter.owner = ctx.accounts.owner.key();
+        reporter.kind = kind;
+        reporter.cell = cell;
+        reporter.stake = stake;
+        reporter.reports = 0;
+        reporter.correct = 0;
+        reporter.rewards_owed = 0;
+        reporter.slashed = 0;
+        reporter.bump = ctx.bumps.reporter;
+
+        let loan = &mut ctx.accounts.loan;
+        loan.reporter = reporter.key();
+        loan.principal = stake;
+        loan.repaid = 0;
+        loan.share_bps = share_bps;
+        loan.bump = ctx.bumps.loan;
+
+        let vault = &mut ctx.accounts.vault;
+        vault.outstanding = vault.outstanding.checked_add(stake).ok_or(IsobarError::Overflow)?;
+        vault.loans = vault.loans.saturating_add(1);
         Ok(())
     }
 
@@ -631,6 +722,66 @@ pub struct ClaimRewards<'info> {
     pub reporter: Account<'info, Reporter>,
     #[account(mut, seeds = [b"rewards"], bump = reward_pool.bump)]
     pub reward_pool: Account<'info, RewardPool>,
+    /// CHECK: the reporter's loan PDA. Always required so a loan cannot be skipped; may be empty.
+    #[account(mut, seeds = [b"loan", reporter.key().as_ref()], bump)]
+    pub loan: UncheckedAccount<'info>,
+    #[account(mut, seeds = [b"vault"], bump = vault.bump)]
+    pub vault: Account<'info, CreditVault>,
+}
+
+#[derive(Accounts)]
+pub struct InitVault<'info> {
+    #[account(mut, address = config.admin @ IsobarError::Unauthorized)]
+    pub admin: Signer<'info>,
+    #[account(seeds = [b"config"], bump = config.bump)]
+    pub config: Account<'info, Config>,
+    #[account(init, payer = admin, space = 8 + CreditVault::INIT_SPACE, seeds = [b"vault"], bump)]
+    pub vault: Account<'info, CreditVault>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct DepositLp<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+    #[account(mut, seeds = [b"vault"], bump = vault.bump)]
+    pub vault: Account<'info, CreditVault>,
+    #[account(
+        init_if_needed,
+        payer = owner,
+        space = 8 + LpPosition::INIT_SPACE,
+        seeds = [b"lp", owner.key().as_ref()],
+        bump,
+    )]
+    pub lp_position: Account<'info, LpPosition>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct RegisterWithLoan<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+    #[account(seeds = [b"config"], bump = config.bump)]
+    pub config: Account<'info, Config>,
+    #[account(mut, seeds = [b"vault"], bump = vault.bump)]
+    pub vault: Account<'info, CreditVault>,
+    #[account(
+        init,
+        payer = owner,
+        space = 8 + Reporter::INIT_SPACE,
+        seeds = [b"reporter", owner.key().as_ref()],
+        bump,
+    )]
+    pub reporter: Account<'info, Reporter>,
+    #[account(
+        init,
+        payer = owner,
+        space = 8 + Loan::INIT_SPACE,
+        seeds = [b"loan", reporter.key().as_ref()],
+        bump,
+    )]
+    pub loan: Account<'info, Loan>,
+    pub system_program: Program<'info, System>,
 }
 
 #[derive(Accounts)]
