@@ -37,6 +37,8 @@ Three layers, one Solana program. The central object is the **Reporter**.
                                                        └─ register_with_loan ─► new reporter stake
 ```
 
+**Stations report gaslessly.** A station's device holds its own Ed25519 key, registered on-chain with `register_device`. It signs `"isobar-report-v1" || market || value`, and any relayer (ours is `/api/relay`) submits that signature with an Ed25519 verify instruction plus `submit_signed_report` and pays the fee. The program reads the instructions sysvar and checks the signature against the stored device key, so a relayer cannot forge or change a reading. A station never needs SOL to report, and the owner's wallet key never has to live on the device.
+
 Agents are first-class users: an AI agent can open markets, seed liquidity and pay humans for one-off checks through `create_request` (bounty in escrow, split among the majority answer).
 
 ## Devnet
@@ -60,15 +62,17 @@ Anchor 1.1.2, one program, [`anchor/programs/isobar`](anchor/programs/isobar/src
 | `register_with_loan` | new reporter | Same, with the stake financed by the vault |
 | `create_market` / `place_bet` | anyone / traders | Numeric (median vs threshold) or binary market; parimutuel SOL pools |
 | `submit_report` | sensor reporter | One reading per reporter, after close, inside the report window, same cell |
+| `register_device` | reporter owner | Bind a device Ed25519 key to a reporter |
+| `submit_signed_report` | any relayer | Device-signed reading, checked via the Ed25519 precompile; relayer pays the fee |
 | `resolve_market` | anyone (crank) | Median or majority, slashing, fee to accurate reporters, or void |
 | `claim_winnings` | traders | Pool share minus fee; full refund on a void market |
 | `create_request` / `answer_request` / `finalize_request` | agent / people / anyone | Paid one-off verification with a SHA-256 evidence hash; bounty to the majority, or refund after the deadline |
 | `deposit_lp` | LPs | Fund the credit vault |
 | `claim_rewards` | reporters | Withdraw earnings; repays the stake loan first |
 
-Accounts: `Config`, `RewardPool`, `Reporter`, `Market` (reports stored inline, max 8), `UserPosition`, `Request`, `CreditVault`, `LpPosition`, `Loan`.
+Accounts: `Config`, `RewardPool`, `Reporter`, `Market` (reports stored inline, max 8), `UserPosition`, `Request`, `CreditVault`, `LpPosition`, `Loan`, `Device`.
 
-**Tests:** 9 LiteSVM tests cover median settlement and slashing, wrong reporter order, duplicate reports, void and refunds, human majority, odd-k requests, deadline refunds, wrong cell and low stake, and loan repayment.
+**Tests:** 10 LiteSVM tests cover device-signed relayed reports (missing, wrong-key, replayed and altered signatures are rejected), median settlement and slashing, wrong reporter order, duplicate reports, void and refunds, human majority, odd-k requests, deadline refunds, wrong cell and low stake, and loan repayment.
 
 ```bash
 npm run test:program
@@ -102,7 +106,8 @@ Demo on devnet (wallets in `.keys/`, never committed):
 
 ```bash
 npx tsx --env-file=.env.local scripts/demo-setup.ts            # top up demo wallets, open a market + a request
-npx tsx --env-file=.env.local scripts/stations.ts              # 7 stations report at close and resolve
+npx tsx --env-file=.env.local scripts/devices.ts               # register a device key per station
+npx tsx --env-file=.env.local scripts/stations.ts              # 7 stations sign readings, the relayer submits, then resolve
 npx tsx --env-file=.env.local scripts/humans.ts answer <request> yes,yes,no
 npx tsx --env-file=.env.local scripts/humans.ts settle <request>
 npx tsx --env-file=.env.local scripts/vault.ts claim station-7 # claim rewards; half repays the loan
@@ -114,7 +119,7 @@ Other scripts: `create-market.ts`, `bet.ts`, `request.ts`, `register-stations.ts
 
 - **Demo stations are simulated.** Seven devnet keypairs report real Open-Meteo temperatures plus noise; one (Catford) is miscalibrated on purpose to show slashing. No hardware yet.
 - **Reporters can trade the markets they settle.** Median/majority plus slashing makes manipulation expensive, not impossible.
-- **No sybil resistance.** One wallet = one reporter; device attestation is future work.
+- **No hardware attestation yet.** Device keys prove a reading came from the registered key, not that the key lives in secure hardware. One wallet = one reporter.
 - **Credit is simple:** no interest, no default handling, no LP withdrawals yet.
 - **Parimutuel pools** (no order book or AMM), SOL only (no USDC yet), max 8 reports per market.
 - **Not audited.** Devnet only.
@@ -123,7 +128,7 @@ Other scripts: `create-market.ts`, `bet.ts`, `request.ts`, `register-stations.ts
 
 ```
 anchor/programs/isobar   Solana program + LiteSVM tests
-app/                     Next.js app (/, /markets, /report, /vault, /network, /api/rpc)
+app/                     Next.js app (/, /markets, /stations, /report, /vault, /network, /api/rpc, /api/relay)
 app/generated/isobar     Codama client
 scripts/                 devnet demo scripts (stations, humans, vault, agent)
 brand/                   brand kit, pixel logo, Geist Pixel fonts
