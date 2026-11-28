@@ -1,26 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { ClusterSelect } from "./components/cluster-select";
-import { WalletButton } from "./components/wallet-button";
+import { SiteHeader } from "./components/site-header";
 import { MarketsList } from "./components/markets-list";
 
 export default function Home() {
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border-low">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-          <Link href="/" className="flex items-center gap-3" aria-label="isobar">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="" width={30} height={30} style={{ imageRendering: "pixelated" }} />
-            <span className="font-pixel text-2xl leading-none">isobar</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <ClusterSelect />
-            <WalletButton />
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="mx-auto grid max-w-6xl gap-8 px-5 py-10">
         <div className="grid gap-3">
