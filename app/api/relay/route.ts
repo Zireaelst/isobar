@@ -6,6 +6,7 @@ import { address, createKeyPairSignerFromBytes, getBase58Encoder, type KeyPairSi
 import { createClient } from "@solana/kit-client-rpc";
 import { fetchMaybeDevice, findDevicePda, getSubmitSignedReportInstructionAsync } from "../../generated/isobar";
 import { ed25519Instruction, hexToBytes, reportMessage } from "../../lib/device-report";
+import { parseTransactionError } from "../../lib/errors";
 
 const RPC = process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com";
 let relayer: Promise<KeyPairSigner> | null = null;
@@ -48,7 +49,6 @@ export async function POST(request: Request) {
     const res = await client.sendTransaction([verify, submit]);
     return Response.json({ signature: res.context.signature });
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
-    return Response.json({ error: message.slice(0, 300) }, { status: 400 });
+    return Response.json({ error: parseTransactionError(e) }, { status: 400 });
   }
 }

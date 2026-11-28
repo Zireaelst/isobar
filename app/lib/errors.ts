@@ -14,14 +14,14 @@ export function parseTransactionError(err: unknown): string {
     return "Transaction was rejected by the wallet.";
   }
 
-  // Anchor custom program errors — use the Codama-generated error messages
-  if (
-    isSolanaError(err, SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM) &&
-    typeof err.context?.code === "number"
-  ) {
-    const code = err.context.code;
-    if (code >= ANCHOR_CUSTOM_ERROR_START && code < ANCHOR_CUSTOM_ERROR_END) {
-      return getIsobarErrorMessage(code as IsobarError);
+  // Anchor custom program errors, anywhere in the cause chain (a preflight failure wraps them),
+  // use the Codama-generated messages. Production builds strip kit's own messages, so this matters.
+  for (let e: unknown = err; e instanceof Error; e = e.cause) {
+    if (isSolanaError(e, SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM) && typeof e.context?.code === "number") {
+      const code = e.context.code;
+      if (code >= ANCHOR_CUSTOM_ERROR_START && code < ANCHOR_CUSTOM_ERROR_END) {
+        return getIsobarErrorMessage(code as IsobarError);
+      }
     }
   }
 
