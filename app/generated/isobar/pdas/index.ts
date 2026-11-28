@@ -7,8 +7,11 @@
  */
 
 export * from "./config";
+export * from "./loan";
+export * from "./lpPosition";
 export * from "./market";
 export * from "./reporter";
 export * from "./request";
 export * from "./rewardPool";
 export * from "./userPosition";
+export * from "./vault";

@@ -29,7 +29,12 @@ import {
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
-import { findReporterPda, findRewardPoolPda } from "../pdas";
+import {
+  findLoanPda,
+  findReporterPda,
+  findRewardPoolPda,
+  findVaultPda,
+} from "../pdas";
 import { ISOBAR_PROGRAM_ADDRESS } from "../programs";
 import {
   expectAddress,
@@ -52,6 +57,8 @@ export type ClaimRewardsInstruction<
   TAccountOwner extends string | AccountMeta<string> = string,
   TAccountReporter extends string | AccountMeta<string> = string,
   TAccountRewardPool extends string | AccountMeta<string> = string,
+  TAccountLoan extends string | AccountMeta<string> = string,
+  TAccountVault extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
@@ -67,6 +74,12 @@ export type ClaimRewardsInstruction<
       TAccountRewardPool extends string
         ? WritableAccount<TAccountRewardPool>
         : TAccountRewardPool,
+      TAccountLoan extends string
+        ? WritableAccount<TAccountLoan>
+        : TAccountLoan,
+      TAccountVault extends string
+        ? WritableAccount<TAccountVault>
+        : TAccountVault,
       ...TRemainingAccounts,
     ]
   >;
@@ -102,22 +115,30 @@ export type ClaimRewardsAsyncInput<
   TAccountOwner extends string = string,
   TAccountReporter extends string = string,
   TAccountRewardPool extends string = string,
+  TAccountLoan extends string = string,
+  TAccountVault extends string = string,
 > = {
   owner: TransactionSigner<TAccountOwner>;
   reporter?: Address<TAccountReporter>;
   rewardPool?: Address<TAccountRewardPool>;
+  loan?: Address<TAccountLoan>;
+  vault?: Address<TAccountVault>;
 };
 
 export async function getClaimRewardsInstructionAsync<
   TAccountOwner extends string,
   TAccountReporter extends string,
   TAccountRewardPool extends string,
+  TAccountLoan extends string,
+  TAccountVault extends string,
   TProgramAddress extends Address = typeof ISOBAR_PROGRAM_ADDRESS,
 >(
   input: ClaimRewardsAsyncInput<
     TAccountOwner,
     TAccountReporter,
-    TAccountRewardPool
+    TAccountRewardPool,
+    TAccountLoan,
+    TAccountVault
   >,
   config?: { programAddress?: TProgramAddress },
 ): Promise<
@@ -125,7 +146,9 @@ export async function getClaimRewardsInstructionAsync<
     TProgramAddress,
     TAccountOwner,
     TAccountReporter,
-    TAccountRewardPool
+    TAccountRewardPool,
+    TAccountLoan,
+    TAccountVault
   >
 > {
   // Program address.
@@ -136,6 +159,8 @@ export async function getClaimRewardsInstructionAsync<
     owner: { value: input.owner ?? null, isWritable: true },
     reporter: { value: input.reporter ?? null, isWritable: true },
     rewardPool: { value: input.rewardPool ?? null, isWritable: true },
+    loan: { value: input.loan ?? null, isWritable: true },
+    vault: { value: input.vault ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -151,6 +176,14 @@ export async function getClaimRewardsInstructionAsync<
   if (!accounts.rewardPool.value) {
     accounts.rewardPool.value = await findRewardPoolPda();
   }
+  if (!accounts.loan.value) {
+    accounts.loan.value = await findLoanPda({
+      reporter: expectAddress(accounts.reporter.value),
+    });
+  }
+  if (!accounts.vault.value) {
+    accounts.vault.value = await findVaultPda();
+  }
 
   const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
@@ -158,6 +191,8 @@ export async function getClaimRewardsInstructionAsync<
       getAccountMeta(accounts.owner),
       getAccountMeta(accounts.reporter),
       getAccountMeta(accounts.rewardPool),
+      getAccountMeta(accounts.loan),
+      getAccountMeta(accounts.vault),
     ],
     data: getClaimRewardsInstructionDataEncoder().encode({}),
     programAddress,
@@ -165,7 +200,9 @@ export async function getClaimRewardsInstructionAsync<
     TProgramAddress,
     TAccountOwner,
     TAccountReporter,
-    TAccountRewardPool
+    TAccountRewardPool,
+    TAccountLoan,
+    TAccountVault
   >);
 }
 
@@ -173,25 +210,39 @@ export type ClaimRewardsInput<
   TAccountOwner extends string = string,
   TAccountReporter extends string = string,
   TAccountRewardPool extends string = string,
+  TAccountLoan extends string = string,
+  TAccountVault extends string = string,
 > = {
   owner: TransactionSigner<TAccountOwner>;
   reporter: Address<TAccountReporter>;
   rewardPool: Address<TAccountRewardPool>;
+  loan: Address<TAccountLoan>;
+  vault: Address<TAccountVault>;
 };
 
 export function getClaimRewardsInstruction<
   TAccountOwner extends string,
   TAccountReporter extends string,
   TAccountRewardPool extends string,
+  TAccountLoan extends string,
+  TAccountVault extends string,
   TProgramAddress extends Address = typeof ISOBAR_PROGRAM_ADDRESS,
 >(
-  input: ClaimRewardsInput<TAccountOwner, TAccountReporter, TAccountRewardPool>,
+  input: ClaimRewardsInput<
+    TAccountOwner,
+    TAccountReporter,
+    TAccountRewardPool,
+    TAccountLoan,
+    TAccountVault
+  >,
   config?: { programAddress?: TProgramAddress },
 ): ClaimRewardsInstruction<
   TProgramAddress,
   TAccountOwner,
   TAccountReporter,
-  TAccountRewardPool
+  TAccountRewardPool,
+  TAccountLoan,
+  TAccountVault
 > {
   // Program address.
   const programAddress = config?.programAddress ?? ISOBAR_PROGRAM_ADDRESS;
@@ -201,6 +252,8 @@ export function getClaimRewardsInstruction<
     owner: { value: input.owner ?? null, isWritable: true },
     reporter: { value: input.reporter ?? null, isWritable: true },
     rewardPool: { value: input.rewardPool ?? null, isWritable: true },
+    loan: { value: input.loan ?? null, isWritable: true },
+    vault: { value: input.vault ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -213,6 +266,8 @@ export function getClaimRewardsInstruction<
       getAccountMeta(accounts.owner),
       getAccountMeta(accounts.reporter),
       getAccountMeta(accounts.rewardPool),
+      getAccountMeta(accounts.loan),
+      getAccountMeta(accounts.vault),
     ],
     data: getClaimRewardsInstructionDataEncoder().encode({}),
     programAddress,
@@ -220,7 +275,9 @@ export function getClaimRewardsInstruction<
     TProgramAddress,
     TAccountOwner,
     TAccountReporter,
-    TAccountRewardPool
+    TAccountRewardPool,
+    TAccountLoan,
+    TAccountVault
   >);
 }
 
@@ -233,6 +290,8 @@ export type ParsedClaimRewardsInstruction<
     owner: TAccountMetas[0];
     reporter: TAccountMetas[1];
     rewardPool: TAccountMetas[2];
+    loan: TAccountMetas[3];
+    vault: TAccountMetas[4];
   };
   data: ClaimRewardsInstructionData;
 };
@@ -245,7 +304,7 @@ export function parseClaimRewardsInstruction<
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
 ): ParsedClaimRewardsInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 3) {
+  if (instruction.accounts.length < 5) {
     // TODO: Coded error.
     throw new Error("Not enough accounts");
   }
@@ -261,6 +320,8 @@ export function parseClaimRewardsInstruction<
       owner: getNextAccount(),
       reporter: getNextAccount(),
       rewardPool: getNextAccount(),
+      loan: getNextAccount(),
+      vault: getNextAccount(),
     },
     data: getClaimRewardsInstructionDataDecoder().decode(instruction.data),
   };

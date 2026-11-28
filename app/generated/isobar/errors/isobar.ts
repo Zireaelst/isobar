@@ -70,12 +70,19 @@ export const ISOBAR_ERROR__REQUEST_FULL = 0x1789; // 6025
 export const ISOBAR_ERROR__REQUEST_TOO_EARLY = 0x178a; // 6026
 /** RequesterMismatch: Requester account does not match */
 export const ISOBAR_ERROR__REQUESTER_MISMATCH = 0x178b; // 6027
+/** Unauthorized: Only the admin can do this */
+export const ISOBAR_ERROR__UNAUTHORIZED = 0x178c; // 6028
+/** InvalidShare: Repayment share must be between 10% and 100% */
+export const ISOBAR_ERROR__INVALID_SHARE = 0x178d; // 6029
+/** InvalidAmount: Amount must be greater than zero */
+export const ISOBAR_ERROR__INVALID_AMOUNT = 0x178e; // 6030
 
 export type IsobarError =
   | typeof ISOBAR_ERROR__ALREADY_CLAIMED
   | typeof ISOBAR_ERROR__BETTING_CLOSED
   | typeof ISOBAR_ERROR__CLOSE_TIME_IN_PAST
   | typeof ISOBAR_ERROR__DUPLICATE_REPORT
+  | typeof ISOBAR_ERROR__INVALID_AMOUNT
   | typeof ISOBAR_ERROR__INVALID_BET_AMOUNT
   | typeof ISOBAR_ERROR__INVALID_BINARY_VALUE
   | typeof ISOBAR_ERROR__INVALID_BOUNTY
@@ -83,6 +90,7 @@ export type IsobarError =
   | typeof ISOBAR_ERROR__INVALID_K
   | typeof ISOBAR_ERROR__INVALID_KIND
   | typeof ISOBAR_ERROR__INVALID_MIN_REPORTS
+  | typeof ISOBAR_ERROR__INVALID_SHARE
   | typeof ISOBAR_ERROR__MARKET_NOT_OPEN
   | typeof ISOBAR_ERROR__NOTHING_TO_CLAIM
   | typeof ISOBAR_ERROR__NOT_SETTLED
@@ -99,7 +107,8 @@ export type IsobarError =
   | typeof ISOBAR_ERROR__REQUEST_TOO_EARLY
   | typeof ISOBAR_ERROR__RESOLUTION_TOO_EARLY
   | typeof ISOBAR_ERROR__STAKE_TOO_LOW
-  | typeof ISOBAR_ERROR__TOO_MANY_REPORTS;
+  | typeof ISOBAR_ERROR__TOO_MANY_REPORTS
+  | typeof ISOBAR_ERROR__UNAUTHORIZED;
 
 let isobarErrorMessages: Record<IsobarError, string> | undefined;
 if (process.env.NODE_ENV !== "production") {
@@ -108,6 +117,7 @@ if (process.env.NODE_ENV !== "production") {
     [ISOBAR_ERROR__BETTING_CLOSED]: `Betting is closed for this market`,
     [ISOBAR_ERROR__CLOSE_TIME_IN_PAST]: `Close time must be in the future`,
     [ISOBAR_ERROR__DUPLICATE_REPORT]: `Reporter already reported on this market`,
+    [ISOBAR_ERROR__INVALID_AMOUNT]: `Amount must be greater than zero`,
     [ISOBAR_ERROR__INVALID_BET_AMOUNT]: `Bet amount must be greater than zero`,
     [ISOBAR_ERROR__INVALID_BINARY_VALUE]: `Binary reports must be 0 or 1`,
     [ISOBAR_ERROR__INVALID_BOUNTY]: `Bounty must be greater than zero`,
@@ -115,6 +125,7 @@ if (process.env.NODE_ENV !== "production") {
     [ISOBAR_ERROR__INVALID_K]: `k must be 1, 3 or 5`,
     [ISOBAR_ERROR__INVALID_KIND]: `Invalid market kind`,
     [ISOBAR_ERROR__INVALID_MIN_REPORTS]: `min_reports must be between 1 and 8`,
+    [ISOBAR_ERROR__INVALID_SHARE]: `Repayment share must be between 10% and 100%`,
     [ISOBAR_ERROR__MARKET_NOT_OPEN]: `Market is not open`,
     [ISOBAR_ERROR__NOTHING_TO_CLAIM]: `Nothing to claim`,
     [ISOBAR_ERROR__NOT_SETTLED]: `Market is not settled`,
@@ -132,6 +143,7 @@ if (process.env.NODE_ENV !== "production") {
     [ISOBAR_ERROR__RESOLUTION_TOO_EARLY]: `Not enough reports yet and the report window is still open`,
     [ISOBAR_ERROR__STAKE_TOO_LOW]: `Stake is below the minimum`,
     [ISOBAR_ERROR__TOO_MANY_REPORTS]: `Market already has the maximum number of reports`,
+    [ISOBAR_ERROR__UNAUTHORIZED]: `Only the admin can do this`,
   };
 }
 

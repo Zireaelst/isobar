@@ -22,10 +22,13 @@ import {
   parseClaimWinningsInstruction,
   parseCreateMarketInstruction,
   parseCreateRequestInstruction,
+  parseDepositLpInstruction,
   parseFinalizeRequestInstruction,
   parseInitConfigInstruction,
+  parseInitVaultInstruction,
   parsePlaceBetInstruction,
   parseRegisterReporterInstruction,
+  parseRegisterWithLoanInstruction,
   parseResolveMarketInstruction,
   parseSubmitReportInstruction,
   type ParsedAnswerRequestInstruction,
@@ -33,10 +36,13 @@ import {
   type ParsedClaimWinningsInstruction,
   type ParsedCreateMarketInstruction,
   type ParsedCreateRequestInstruction,
+  type ParsedDepositLpInstruction,
   type ParsedFinalizeRequestInstruction,
   type ParsedInitConfigInstruction,
+  type ParsedInitVaultInstruction,
   type ParsedPlaceBetInstruction,
   type ParsedRegisterReporterInstruction,
+  type ParsedRegisterWithLoanInstruction,
   type ParsedResolveMarketInstruction,
   type ParsedSubmitReportInstruction,
 } from "../instructions";
@@ -46,6 +52,9 @@ export const ISOBAR_PROGRAM_ADDRESS =
 
 export enum IsobarAccount {
   Config,
+  CreditVault,
+  Loan,
+  LpPosition,
   Market,
   Reporter,
   Request,
@@ -67,6 +76,39 @@ export function identifyIsobarAccount(
     )
   ) {
     return IsobarAccount.Config;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([143, 180, 135, 248, 84, 85, 183, 70]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarAccount.CreditVault;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([20, 195, 70, 117, 165, 227, 182, 1]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarAccount.Loan;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([105, 241, 37, 200, 224, 2, 252, 90]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarAccount.LpPosition;
   }
   if (
     containsBytes(
@@ -134,10 +176,13 @@ export enum IsobarInstruction {
   ClaimWinnings,
   CreateMarket,
   CreateRequest,
+  DepositLp,
   FinalizeRequest,
   InitConfig,
+  InitVault,
   PlaceBet,
   RegisterReporter,
+  RegisterWithLoan,
   ResolveMarket,
   SubmitReport,
 }
@@ -205,6 +250,17 @@ export function identifyIsobarInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([83, 107, 16, 26, 26, 20, 130, 56]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarInstruction.DepositLp;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([147, 60, 211, 130, 76, 138, 43, 255]),
       ),
       0,
@@ -227,6 +283,17 @@ export function identifyIsobarInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([77, 79, 85, 150, 33, 217, 52, 106]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarInstruction.InitVault;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([222, 62, 67, 220, 63, 166, 126, 33]),
       ),
       0,
@@ -244,6 +311,17 @@ export function identifyIsobarInstruction(
     )
   ) {
     return IsobarInstruction.RegisterReporter;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([155, 114, 115, 122, 52, 182, 112, 6]),
+      ),
+      0,
+    )
+  ) {
+    return IsobarInstruction.RegisterWithLoan;
   }
   if (
     containsBytes(
@@ -291,17 +369,26 @@ export type ParsedIsobarInstruction<
       instructionType: IsobarInstruction.CreateRequest;
     } & ParsedCreateRequestInstruction<TProgram>)
   | ({
+      instructionType: IsobarInstruction.DepositLp;
+    } & ParsedDepositLpInstruction<TProgram>)
+  | ({
       instructionType: IsobarInstruction.FinalizeRequest;
     } & ParsedFinalizeRequestInstruction<TProgram>)
   | ({
       instructionType: IsobarInstruction.InitConfig;
     } & ParsedInitConfigInstruction<TProgram>)
   | ({
+      instructionType: IsobarInstruction.InitVault;
+    } & ParsedInitVaultInstruction<TProgram>)
+  | ({
       instructionType: IsobarInstruction.PlaceBet;
     } & ParsedPlaceBetInstruction<TProgram>)
   | ({
       instructionType: IsobarInstruction.RegisterReporter;
     } & ParsedRegisterReporterInstruction<TProgram>)
+  | ({
+      instructionType: IsobarInstruction.RegisterWithLoan;
+    } & ParsedRegisterWithLoanInstruction<TProgram>)
   | ({
       instructionType: IsobarInstruction.ResolveMarket;
     } & ParsedResolveMarketInstruction<TProgram>)
@@ -349,6 +436,13 @@ export function parseIsobarInstruction<TProgram extends string>(
         ...parseCreateRequestInstruction(instruction),
       };
     }
+    case IsobarInstruction.DepositLp: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: IsobarInstruction.DepositLp,
+        ...parseDepositLpInstruction(instruction),
+      };
+    }
     case IsobarInstruction.FinalizeRequest: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -363,6 +457,13 @@ export function parseIsobarInstruction<TProgram extends string>(
         ...parseInitConfigInstruction(instruction),
       };
     }
+    case IsobarInstruction.InitVault: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: IsobarInstruction.InitVault,
+        ...parseInitVaultInstruction(instruction),
+      };
+    }
     case IsobarInstruction.PlaceBet: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -375,6 +476,13 @@ export function parseIsobarInstruction<TProgram extends string>(
       return {
         instructionType: IsobarInstruction.RegisterReporter,
         ...parseRegisterReporterInstruction(instruction),
+      };
+    }
+    case IsobarInstruction.RegisterWithLoan: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: IsobarInstruction.RegisterWithLoan,
+        ...parseRegisterWithLoanInstruction(instruction),
       };
     }
     case IsobarInstruction.ResolveMarket: {

@@ -7,6 +7,9 @@
  */
 
 export * from "./config";
+export * from "./creditVault";
+export * from "./loan";
+export * from "./lpPosition";
 export * from "./market";
 export * from "./reporter";
 export * from "./request";
