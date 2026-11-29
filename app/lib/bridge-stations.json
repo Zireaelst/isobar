@@ -1,0 +1,94 @@
+[
+  {
+    "source": "weatherxm",
+    "id": "80115110-bf54-11ed-9972-4f669f2d96bd",
+    "name": "Rough Dijon Duststorm",
+    "lat": 51.47935,
+    "lon": -0.1005,
+    "cellIndex": "87194ad15ffffff",
+    "hardware": "h1",
+    "key": "bridge-wx-01",
+    "label": "WX-01",
+    "reporter": "B78rbvVfSzRBNxJFqN1ujRaWWq2iwFrxZ8igv3gWLMt9"
+  },
+  {
+    "source": "weatherxm",
+    "id": "a0693030-9959-11ec-966b-a173bf0cd052",
+    "name": "Tricky Brunette Tornado",
+    "lat": 51.5072,
+    "lon": -0.05459,
+    "cellIndex": "87194ad35ffffff",
+    "hardware": "m5",
+    "key": "bridge-wx-02",
+    "label": "WX-02",
+    "reporter": "9HAfwbMExVfyZPfC5deFihk2B5vHrq1QLHyyfCapZmeD"
+  },
+  {
+    "source": "weatherxm",
+    "id": "efcb58b0-994f-11ec-966b-a173bf0cd052",
+    "name": "Upbeat Cornsilk Heat",
+    "lat": 51.40271,
+    "lon": -0.05988,
+    "cellIndex": "87194ad0affffff",
+    "hardware": "m5",
+    "key": "bridge-wx-03",
+    "label": "WX-03",
+    "reporter": "5wbF5JfMhdd2Kzg6A6r5nmmkvwpQsbp8embAPAA13iUg"
+  },
+  {
+    "source": "weatherxm",
+    "id": "f8fdee70-bf55-11ed-95eb-b351f0b0cc44",
+    "name": "Cold Lavender Forecast",
+    "lat": 51.49016,
+    "lon": -0.074,
+    "cellIndex": "87194ad33ffffff",
+    "hardware": "h1",
+    "key": "bridge-wx-04",
+    "label": "WX-04",
+    "reporter": "MfeyEszxQwb1aFhJ4kREU8PT8xKJKCYiAA77mGnmxGd"
+  },
+  {
+    "source": "sensor.community",
+    "id": "24902",
+    "name": "Sensor #24902",
+    "lat": 51.402,
+    "lon": 0.016,
+    "hardware": "DHT22",
+    "key": "bridge-sc-01",
+    "label": "SC-01",
+    "reporter": "FKKvwLUQQFsVo84RagtMDzL49JKyE1supHiAEm4aP9sC"
+  },
+  {
+    "source": "sensor.community",
+    "id": "42187",
+    "name": "Sensor #42187",
+    "lat": 51.414,
+    "lon": 0.018,
+    "hardware": "DHT22",
+    "key": "bridge-sc-02",
+    "label": "SC-02",
+    "reporter": "2LCWEt6m7agcfRQ9JGVyBrUsPK62qWyrV6MVAUW3HhJi"
+  },
+  {
+    "source": "sensor.community",
+    "id": "49063",
+    "name": "Sensor #49063",
+    "lat": 51.464,
+    "lon": -0.15,
+    "hardware": "BME280",
+    "key": "bridge-sc-03",
+    "label": "SC-03",
+    "reporter": "BivFw7zvKBeteNr1oX8Z6u1GVsuWDqqbCUyN3YD6U7Cv"
+  },
+  {
+    "source": "sensor.community",
+    "id": "60355",
+    "name": "Sensor #60355",
+    "lat": 51.464,
+    "lon": -0.066,
+    "hardware": "BME280",
+    "key": "bridge-sc-04",
+    "label": "SC-04",
+    "reporter": "3ECigjTTkjCHvA8LYeNevUQNsGJwtw1AwM8Mq71D3nmA"
+  }
+]
