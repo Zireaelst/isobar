@@ -1,0 +1,103 @@
+{
+  "cell": "85194ad3fffffff",
+  "center": {
+    "lat": 51.4583958543315,
+    "lon": -0.048159811967162854
+  },
+  "radiusKm": 12,
+  "generatedAt": "2026-11-29T10:17:01.245Z",
+  "stations": [
+    {
+      "source": "sensor.community",
+      "id": "24902",
+      "name": "Sensor #24902",
+      "lat": 51.402,
+      "lon": 0.016,
+      "hardware": "DHT22"
+    },
+    {
+      "source": "sensor.community",
+      "id": "42187",
+      "name": "Sensor #42187",
+      "lat": 51.414,
+      "lon": 0.018,
+      "hardware": "DHT22"
+    },
+    {
+      "source": "sensor.community",
+      "id": "49063",
+      "name": "Sensor #49063",
+      "lat": 51.464,
+      "lon": -0.15,
+      "hardware": "BME280"
+    },
+    {
+      "source": "sensor.community",
+      "id": "60355",
+      "name": "Sensor #60355",
+      "lat": 51.464,
+      "lon": -0.066,
+      "hardware": "BME280"
+    },
+    {
+      "source": "sensor.community",
+      "id": "72230",
+      "name": "Sensor #72230",
+      "lat": 51.43987672353,
+      "lon": -0.12249916792,
+      "hardware": "BME280"
+    },
+    {
+      "source": "sensor.community",
+      "id": "77669",
+      "name": "Sensor #77669",
+      "lat": 51.49485098306,
+      "lon": 0.01586794853,
+      "hardware": "BME280"
+    },
+    {
+      "source": "sensor.community",
+      "id": "78415",
+      "name": "Sensor #78415",
+      "lat": 51.4789693,
+      "lon": 0.0210932,
+      "hardware": "BME280"
+    },
+    {
+      "source": "weatherxm",
+      "id": "80115110-bf54-11ed-9972-4f669f2d96bd",
+      "name": "Rough Dijon Duststorm",
+      "lat": 51.47935,
+      "lon": -0.1005,
+      "cellIndex": "87194ad15ffffff",
+      "hardware": "h1"
+    },
+    {
+      "source": "weatherxm",
+      "id": "a0693030-9959-11ec-966b-a173bf0cd052",
+      "name": "Tricky Brunette Tornado",
+      "lat": 51.5072,
+      "lon": -0.05459,
+      "cellIndex": "87194ad35ffffff",
+      "hardware": "m5"
+    },
+    {
+      "source": "weatherxm",
+      "id": "efcb58b0-994f-11ec-966b-a173bf0cd052",
+      "name": "Upbeat Cornsilk Heat",
+      "lat": 51.40271,
+      "lon": -0.05988,
+      "cellIndex": "87194ad0affffff",
+      "hardware": "m5"
+    },
+    {
+      "source": "weatherxm",
+      "id": "f8fdee70-bf55-11ed-95eb-b351f0b0cc44",
+      "name": "Cold Lavender Forecast",
+      "lat": 51.49016,
+      "lon": -0.074,
+      "cellIndex": "87194ad33ffffff",
+      "hardware": "h1"
+    }
+  ]
+}
