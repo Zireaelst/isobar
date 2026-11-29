@@ -6,7 +6,6 @@
 // Then run scripts/stations.ts to settle the market at close.
 //
 // Run: npx tsx --env-file=.env.local scripts/demo-setup.ts [minutesUntilClose=3]
-import { AccountRole, address, type Address, type Instruction, type TransactionSigner } from "@solana/kit";
 import {
   findMarketPda,
   findRequestPda,
@@ -14,24 +13,8 @@ import {
   getCreateRequestInstructionAsync,
   getPlaceBetInstructionAsync,
 } from "../app/generated/isobar";
-import { clientFor, explorerTx, loadSigner } from "./lib";
+import { clientFor, explorerTx, loadSigner, transferSol } from "./lib";
 import { CITY, CITY_CELL, STATIONS, currentTempC } from "./world";
-
-/** System Program transfer (instruction index 2, u64 lamports), built by hand to avoid another dependency. */
-function transferSol(source: TransactionSigner, destination: Address, amount: bigint): Instruction {
-  const data = new Uint8Array(12);
-  const view = new DataView(data.buffer);
-  view.setUint32(0, 2, true);
-  view.setBigUint64(4, amount, true);
-  return {
-    programAddress: address("11111111111111111111111111111111"),
-    accounts: [
-      { address: source.address, role: AccountRole.WRITABLE_SIGNER, signer: source } as never,
-      { address: destination, role: AccountRole.WRITABLE },
-    ],
-    data,
-  };
-}
 
 const FLOOR = 15_000_000n; // 0.015 SOL
 const TOP_UP = 50_000_000n; // 0.05 SOL

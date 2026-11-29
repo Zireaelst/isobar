@@ -1,22 +1,17 @@
 // Station simulator: every tick, each station reports its reading on markets in its cell
 // that have closed, then anyone (here: station-1) cranks resolve_market once quorum is in.
 // Run: npx tsx --env-file=.env.local scripts/stations.ts [--once]
-import { AccountRole, type Address, type Instruction } from "@solana/kit";
 import {
   fetchMaybeDevice,
   findDevicePda,
   getSubmitSignedReportInstructionAsync,
-  ISOBAR_PROGRAM_ADDRESS,
-  MARKET_DISCRIMINATOR,
   fetchConfig,
   findConfigPda,
   findReporterPda,
-  getMarketDecoder,
   getResolveMarketInstructionAsync,
   getSubmitReportInstructionAsync,
-  type Market,
 } from "../app/generated/isobar";
-import { clientFor, explorerTx, loadSigner } from "./lib";
+import { clientFor, explorerTx, fetchProgramMarkets, loadSigner, withReporters } from "./lib";
 import { STATIONS, cellOf, stationReadingMilli } from "./world";
 import { deviceSign, devicePublicKey, hasDeviceKey, loadOrCreateDeviceKey } from "./device";
 import { ed25519Instruction, reportMessage } from "../app/lib/device-report";
@@ -28,37 +23,13 @@ const TICK_MS = 15_000;
 const STATUS_OPEN = 0;
 const NUMERIC = 0;
 
-type Client = ReturnType<typeof clientFor>;
-
-async function fetchMarkets(client: Client): Promise<{ address: Address; data: Market }[]> {
-  const { getBase58Decoder, getBase64Encoder } = await import("@solana/kit");
-  const accounts = await client.rpc
-    .getProgramAccounts(ISOBAR_PROGRAM_ADDRESS, {
-      encoding: "base64",
-      filters: [{ memcmp: { offset: 0n, bytes: getBase58Decoder().decode(MARKET_DISCRIMINATOR) as never, encoding: "base58" } }],
-    })
-    .send();
-  const decoder = getMarketDecoder();
-  return accounts.map((a) => ({
-    address: a.pubkey,
-    data: decoder.decode(getBase64Encoder().encode(a.account.data[0])),
-  }));
-}
-
-function withReporters(ix: Instruction, reporters: Address[]): Instruction {
-  return {
-    ...ix,
-    accounts: [...(ix.accounts ?? []), ...reporters.map((address) => ({ address, role: AccountRole.WRITABLE }))],
-  };
-}
-
 async function tick() {
   const signers = await Promise.all(STATIONS.map((s) => loadSigner(s.key)));
   const cranker = clientFor(signers[0]);
   const [configPda] = await findConfigPda();
   const config = await fetchConfig(cranker.rpc, configPda);
   const now = BigInt(Math.floor(Date.now() / 1000));
-  const markets = await fetchMarkets(cranker);
+  const markets = await fetchProgramMarkets(cranker);
 
   for (const { address, data: m } of markets) {
     if (m.status !== STATUS_OPEN || m.kind !== NUMERIC || now < m.closeTs) continue;
