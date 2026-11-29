@@ -37,6 +37,8 @@ Three layers, one Solana program. The central object is the **Reporter**.
                                                        └─ register_with_loan ─► new reporter stake
 ```
 
+**Real stations, real readings.** The London cell is covered by real weather stations from two open networks: [WeatherXM](https://weatherxm.com), a DePIN weather network that also indexes stations by H3 cell, and [Sensor.Community](https://sensor.community), an open citizen-science network. `scripts/discover-sources.ts` finds every station inside the market cell (today: 4 active WeatherXM stations and 7 outdoor Sensor.Community temperature sensors). `scripts/bridge.ts` gives eight of them an isobar reporter with stake and its own device key, then at every close reads each station's live value from its public API, signs it, and submits it through the relayer. Markets settle on the median of those real readings. The network page shows every station in the cell live, its distance from the median, and whether it would be slashed.
+
 **Stations report gaslessly.** A station's device holds its own Ed25519 key, registered on-chain with `register_device`. It signs `"isobar-report-v1" || market || value`, and any relayer (ours is `/api/relay`) submits that signature with an Ed25519 verify instruction plus `submit_signed_report` and pays the fee. The program reads the instructions sysvar and checks the signature against the stored device key, so a relayer cannot forge or change a reading. A station never needs SOL to report, and the owner's wallet key never has to live on the device.
 
 Agents are first-class users: an AI agent can open markets, seed liquidity and pay humans for one-off checks through `create_request` (bounty in escrow, split among the majority answer).
@@ -87,7 +89,7 @@ npm run test:program
 | Web app | Solana Foundation [`kit/nextjs-anchor`](https://github.com/solana-foundation/templates/tree/main/kit/nextjs-anchor) template: Next.js 16, `@solana/kit`, wallet-standard |
 | Client | [Codama](https://github.com/codama-idl/codama)-generated TypeScript client |
 | Cells | [H3](https://h3geo.org) resolution 5 (`h3-js`) |
-| Sensor data | [Open-Meteo](https://open-meteo.com) for the simulated stations |
+| Sensor data | [WeatherXM](https://weatherxm.com) public API and [Sensor.Community](https://sensor.community) open data for the bridged stations; [Open-Meteo](https://open-meteo.com) for the original simulated stations |
 | RPC | Helius devnet, behind a server-side `/api/rpc` proxy so the key never reaches the browser |
 | Agent (optional) | Claude via the Anthropic SDK tool runner |
 
@@ -107,17 +109,21 @@ Demo on devnet (wallets in `.keys/`, never committed):
 ```bash
 npx tsx --env-file=.env.local scripts/demo-setup.ts            # top up demo wallets, open a market + a request
 npx tsx --env-file=.env.local scripts/devices.ts               # register a device key per station
-npx tsx --env-file=.env.local scripts/stations.ts              # 7 stations sign readings, the relayer submits, then resolve
+npx tsx scripts/discover-sources.ts                            # find the real stations in the cell
+npx tsx --env-file=.env.local scripts/bridge.ts register       # give 8 of them a reporter + device key
+npx tsx --env-file=.env.local scripts/bridge.ts run            # at every close: live readings, signed, relayed, resolved
 npx tsx --env-file=.env.local scripts/humans.ts answer <request> yes,yes,no
 npx tsx --env-file=.env.local scripts/humans.ts settle <request>
 npx tsx --env-file=.env.local scripts/vault.ts claim station-7 # claim rewards; half repays the loan
 ```
 
-Other scripts: `create-market.ts`, `bet.ts`, `request.ts`, `register-stations.ts`, `vault.ts`, `agent.ts` (needs `ANTHROPIC_API_KEY`). Build notes for macOS toolchain issues are in [docs/TECH_PLAN.md](docs/TECH_PLAN.md#9-makineye-özgü-kurulum-notları-faz-0da-karşılaşıldı).
+Other scripts: `stations.ts` (the seven simulated stations), `create-market.ts`, `bet.ts`, `request.ts`, `register-stations.ts`, `vault.ts`, `agent.ts` (needs `ANTHROPIC_API_KEY`). Build notes for macOS toolchain issues are in [docs/TECH_PLAN.md](docs/TECH_PLAN.md#9-makineye-özgü-kurulum-notları-faz-0da-karşılaşıldı).
 
 ## Known limits (honest list)
 
-- **Demo stations are simulated.** Seven devnet keypairs report real Open-Meteo temperatures plus noise; one (Catford) is miscalibrated on purpose to show slashing. No hardware yet.
+- **The bridge vouches for the stations.** Bridged readings come from real WeatherXM and Sensor.Community hardware, but the stations do not sign: the bridge holds their device keys. Every reading names its source station, so anyone can check it against the public API. WeatherXM's public endpoint is the one its explorer uses and is not documented; its documented Pro API needs a key.
+- **The tolerance is too tight for real stations.** ±1.5 °C is fixed in the devnet config. Real stations spread over a 20 km cell often differ by 2–3 °C, so honest stations get slashed. The fix is a per-market or updatable tolerance.
+- **The first seven stations are simulated** (Open-Meteo plus noise, Catford miscalibrated on purpose). They stay registered for history and are marked as simulated.
 - **Reporters can trade the markets they settle.** Median/majority plus slashing makes manipulation expensive, not impossible.
 - **No hardware attestation yet.** Device keys prove a reading came from the registered key, not that the key lives in secure hardware. One wallet = one reporter.
 - **Credit is simple:** no interest, no default handling, no LP withdrawals yet.
