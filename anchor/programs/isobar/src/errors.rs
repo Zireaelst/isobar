@@ -68,4 +68,6 @@ pub enum IsobarError {
     MissingDeviceSignature,
     #[msg("The signature is not from this station's device key or not over this report")]
     BadDeviceSignature,
+    #[msg("Tolerance cannot be negative")]
+    InvalidTolerance,
 }

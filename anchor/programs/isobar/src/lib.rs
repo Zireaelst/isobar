@@ -83,6 +83,9 @@ pub mod isobar {
 
     /// Open a market. Numeric markets compare the median reading with `threshold`;
     /// binary markets settle on the majority answer of human reporters.
+    /// `tolerance_milli` is how far from the median a numeric report may be before it is slashed;
+    /// 0 uses the config default. Real stations spread over a cell differ by a few degrees, so a
+    /// market fed by them needs a wider band than one fed by calibrated hardware.
     #[allow(clippy::too_many_arguments)]
     pub fn create_market(
         ctx: Context<CreateMarket>,
@@ -94,8 +97,10 @@ pub mod isobar {
         cmp_gt: bool,
         close_ts: i64,
         min_reports: u8,
+        tolerance_milli: i64,
     ) -> Result<()> {
         require!(question.len() <= MAX_QUESTION_LEN, IsobarError::QuestionTooLong);
+        require!(tolerance_milli >= 0, IsobarError::InvalidTolerance);
         require!(kind == KIND_NUMERIC || kind == KIND_BINARY, IsobarError::InvalidKind);
         require!(
             min_reports >= 1 && (min_reports as usize) <= MAX_REPORTS,
@@ -121,6 +126,7 @@ pub mod isobar {
         market.fee = 0;
         market.reports = Vec::new();
         market.bump = ctx.bumps.market;
+        market.tolerance_milli = tolerance_milli;
         Ok(())
     }
 
@@ -203,7 +209,7 @@ pub mod isobar {
 
     /// Anyone can settle a market once enough reports are in.
     ///
-    /// Numeric: YES/NO from the median vs. threshold; reports further than `tolerance_milli`
+    /// Numeric: YES/NO from the median vs. threshold; reports further than the market's tolerance
     /// from the median are slashed. Binary: majority vote; minority is slashed; a tie voids.
     /// The fee plus slashed stake are split equally among accurate reporters.
     /// If the window ends without `min_reports`, or nobody bet on the winning side, the market voids
@@ -232,7 +238,8 @@ pub mod isobar {
         let (outcome, settled_value, accurate): (Option<bool>, i64, Vec<bool>) = if market.kind == KIND_NUMERIC {
             let m = median(&values);
             let yes = if market.cmp_gt { m > market.threshold } else { m < market.threshold };
-            let acc = values.iter().map(|v| (v - m).abs() <= config.tolerance_milli).collect();
+            let tol = market.tolerance(config);
+            let acc = values.iter().map(|v| (v - m).abs() <= tol).collect();
             (Some(yes), m, acc)
         } else {
             let yes_votes = values.iter().filter(|v| **v == 1).count();

@@ -150,6 +150,10 @@ impl Env {
     }
 
     fn create_market(&mut self, creator: &Keypair, id: u64, kind: u8, threshold: i64, min_reports: u8) -> Pubkey {
+        self.create_market_tol(creator, id, kind, threshold, min_reports, 0)
+    }
+
+    fn create_market_tol(&mut self, creator: &Keypair, id: u64, kind: u8, threshold: i64, min_reports: u8, tolerance_milli: i64) -> Pubkey {
         let market = market_pda(&creator.pubkey(), id);
         self.send(
             ix(
@@ -163,6 +167,7 @@ impl Env {
                     cmp_gt: true,
                     close_ts: START + 3_600,
                     min_reports,
+                    tolerance_milli,
                 },
             ),
             &[],
@@ -317,6 +322,36 @@ fn numeric_market_settles_on_median_and_slashes_outlier() {
     env.claim_rewards(&stations[0]).unwrap();
     assert!(env.lamports(&keys[0]) > before);
     assert!(env.claim_rewards(&stations[3]).is_err(), "slashed station earned nothing");
+}
+
+#[test]
+fn market_tolerance_overrides_config() {
+    // Eight real stations across a cell: a few degrees of honest spread plus one broken sensor.
+    let mut env = Env::new();
+    let stations: Vec<Keypair> = (0..8).map(|_| env.register(REPORTER_SENSOR, MIN_STAKE)).collect();
+    let creator = env.funded(5);
+    let wide = env.create_market_tol(&creator, 21, KIND_NUMERIC, 10_000, 5, 3_000);
+    let default = env.create_market(&creator, 22, KIND_NUMERIC, 10_000, 5);
+    assert_eq!(env.read::<Market>(&wide).tolerance_milli, 3_000);
+    assert_eq!(env.read::<Market>(&default).tolerance_milli, 0, "0 = config default");
+
+    env.set_time(START + 3_600);
+    let readings = [9_900, 7_600, 12_100, 9_800, 16_800, 10_000, 8_400, 11_200]; // median 9_950
+    for market in [wide, default] {
+        for (s, v) in stations.iter().zip(readings) {
+            env.report(s, market, v).unwrap();
+        }
+    }
+    let keys: Vec<Pubkey> = stations.iter().map(|k| k.pubkey()).collect();
+    env.resolve(wide, &keys).unwrap();
+    // ±3.0 °C: only the 16.8 °C sensor is off.
+    let correct: Vec<u32> = keys.iter().map(|k| env.read::<Reporter>(&reporter_pda(k)).correct).collect();
+    assert_eq!(correct, vec![1, 1, 1, 1, 0, 1, 1, 1]);
+
+    env.resolve(default, &keys).unwrap();
+    // ±1.5 °C from the config: 7.6, 12.1 and 16.8 are off as well.
+    let correct: Vec<u32> = keys.iter().map(|k| env.read::<Reporter>(&reporter_pda(k)).correct).collect();
+    assert_eq!(correct, vec![2, 1, 1, 2, 0, 2, 1, 2]);
 }
 
 #[test]

@@ -98,9 +98,18 @@ pub struct Market {
     #[max_len(MAX_REPORTS)]
     pub reports: Vec<ReportEntry>,
     pub bump: u8,
+    /// Max distance from the median (milli-units) for a report to count as accurate on this market.
+    /// 0 means the config default. Kept last so markets created before this field still decode
+    /// (their spare space is zeros, which reads as 0).
+    pub tolerance_milli: i64,
 }
 
 impl Market {
+    /// Tolerance this market settles with.
+    pub fn tolerance(&self, config: &Config) -> i64 {
+        if self.tolerance_milli > 0 { self.tolerance_milli } else { config.tolerance_milli }
+    }
+
     pub fn total_pool(&self) -> Option<u64> {
         self.yes_pool.checked_add(self.no_pool)
     }
