@@ -98,6 +98,7 @@ export type CreateMarketInstructionData = {
   cmpGt: boolean;
   closeTs: bigint;
   minReports: number;
+  toleranceMilli: bigint;
 };
 
 export type CreateMarketInstructionDataArgs = {
@@ -109,6 +110,7 @@ export type CreateMarketInstructionDataArgs = {
   cmpGt: boolean;
   closeTs: number | bigint;
   minReports: number;
+  toleranceMilli: number | bigint;
 };
 
 export function getCreateMarketInstructionDataEncoder(): Encoder<CreateMarketInstructionDataArgs> {
@@ -123,6 +125,7 @@ export function getCreateMarketInstructionDataEncoder(): Encoder<CreateMarketIns
       ["cmpGt", getBooleanEncoder()],
       ["closeTs", getI64Encoder()],
       ["minReports", getU8Encoder()],
+      ["toleranceMilli", getI64Encoder()],
     ]),
     (value) => ({ ...value, discriminator: CREATE_MARKET_DISCRIMINATOR }),
   );
@@ -139,6 +142,7 @@ export function getCreateMarketInstructionDataDecoder(): Decoder<CreateMarketIns
     ["cmpGt", getBooleanDecoder()],
     ["closeTs", getI64Decoder()],
     ["minReports", getU8Decoder()],
+    ["toleranceMilli", getI64Decoder()],
   ]);
 }
 
@@ -168,6 +172,7 @@ export type CreateMarketAsyncInput<
   cmpGt: CreateMarketInstructionDataArgs["cmpGt"];
   closeTs: CreateMarketInstructionDataArgs["closeTs"];
   minReports: CreateMarketInstructionDataArgs["minReports"];
+  toleranceMilli: CreateMarketInstructionDataArgs["toleranceMilli"];
 };
 
 export async function getCreateMarketInstructionAsync<
@@ -254,6 +259,7 @@ export type CreateMarketInput<
   cmpGt: CreateMarketInstructionDataArgs["cmpGt"];
   closeTs: CreateMarketInstructionDataArgs["closeTs"];
   minReports: CreateMarketInstructionDataArgs["minReports"];
+  toleranceMilli: CreateMarketInstructionDataArgs["toleranceMilli"];
 };
 
 export function getCreateMarketInstruction<

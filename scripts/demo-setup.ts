@@ -13,6 +13,7 @@ import {
   getCreateRequestInstructionAsync,
   getPlaceBetInstructionAsync,
 } from "../app/generated/isobar";
+import { MARKET_TOLERANCE_MILLI } from "../app/lib/isobar";
 import { clientFor, explorerTx, loadSigner, transferSol } from "./lib";
 import { CITY, CITY_CELL, STATIONS, currentTempC } from "./world";
 
@@ -58,6 +59,7 @@ async function main() {
       cmpGt: true,
       closeTs,
       minReports: 5,
+      toleranceMilli: MARKET_TOLERANCE_MILLI,
     }),
   ]);
   const [market] = await findMarketPda({ creator: creator.address, marketId: closeTs });

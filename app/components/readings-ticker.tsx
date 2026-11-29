@@ -2,7 +2,7 @@
 
 import useSWR from "swr";
 import { useSolanaClient } from "../lib/solana-client-context";
-import { KIND, STATUS, TOLERANCE_MILLI, fetchMarkets, formatMilli } from "../lib/isobar";
+import { KIND, STATUS, fetchMarkets, isOffMedian, formatMilli } from "../lib/isobar";
 import { stationLabel } from "../lib/stations";
 
 type Item = { text: string; tone: "ink" | "signal" | "alert" };
@@ -22,7 +22,7 @@ export function ReadingsTicker() {
     }
     if (m.kind !== KIND.NUMERIC) continue;
     for (const r of m.reports) {
-      const off = m.status === STATUS.RESOLVED && (r.value - m.resolvedValue > TOLERANCE_MILLI || m.resolvedValue - r.value > TOLERANCE_MILLI);
+      const off = m.status === STATUS.RESOLVED && isOffMedian(m, r.value);
       const l = stationLabel(r.reporter);
       items.push({ text: `${l.id} ${l.area.toUpperCase()} ${formatMilli(r.value)}${off ? " · SLASHED" : ""}`, tone: off ? "alert" : "ink" });
     }

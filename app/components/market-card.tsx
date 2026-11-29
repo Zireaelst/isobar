@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Address } from "@solana/kit";
 import type { Market } from "../generated/isobar";
 import { useNow } from "../lib/hooks/use-now";
-import { KIND, STATUS, TOLERANCE_MILLI, formatMilli, formatSol, yesPercent } from "../lib/isobar";
+import { KIND, STATUS, formatMilli, isOffMedian, formatSol, yesPercent } from "../lib/isobar";
 import { Chip, Modal, countdown } from "./ui";
 import { TradePanel } from "./trade-panel";
 
@@ -21,7 +21,7 @@ export function MarketCard({ address, market: m, onChanged }: { address: Address
   const volume = m.yesPool + m.noPool;
   const slashed =
     settled && m.kind === KIND.NUMERIC
-      ? m.reports.filter((r) => r.value - m.resolvedValue > TOLERANCE_MILLI || m.resolvedValue - r.value > TOLERANCE_MILLI).length
+      ? m.reports.filter((r) => isOffMedian(m, r.value)).length
       : 0;
 
   return (

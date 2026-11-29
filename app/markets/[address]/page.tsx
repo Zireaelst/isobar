@@ -12,7 +12,7 @@ import { useNow } from "../../lib/hooks/use-now";
 import { ReadoutChart } from "../../components/readout-chart";
 import { useCluster } from "../../components/cluster-context";
 import { useSolanaClient } from "../../lib/solana-client-context";
-import { KIND, STATUS, TOLERANCE_MILLI, formatMilli, formatSol, yesPercent } from "../../lib/isobar";
+import { KIND, STATUS, formatMilli, formatSol, isOffMedian, toleranceOf, yesPercent } from "../../lib/isobar";
 import { stationLabel } from "../../lib/stations";
 
 const label = "font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground";
@@ -91,7 +91,7 @@ export default function MarketPage() {
                     reports={m.reports}
                     threshold={m.threshold}
                     median={settled ? m.resolvedValue : null}
-                    tolerance={TOLERANCE_MILLI}
+                    tolerance={toleranceOf(m)}
                   />
                 ) : (
                   <p className="text-muted">Binary market: settles on the majority answer of human reporters.</p>
@@ -111,7 +111,7 @@ export default function MarketPage() {
                       {m.reports.map((r) => {
                         const l = stationLabel(r.reporter);
                         const diff = settled ? Number(r.value - m.resolvedValue) / 1000 : null;
-                        const off = diff !== null && Math.abs(diff) > Number(TOLERANCE_MILLI) / 1000;
+                        const off = settled && isOffMedian(m, r.value);
                         return (
                           <tr key={r.reporter} className="border-b border-border-low last:border-0">
                             <td className="px-4 py-3">

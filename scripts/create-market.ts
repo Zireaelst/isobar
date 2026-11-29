@@ -2,6 +2,7 @@
 // Run: npx tsx --env-file=.env.local scripts/create-market.ts [thresholdC] [minutesUntilClose]
 // Example: npx tsx --env-file=.env.local scripts/create-market.ts 9.5 5
 import { findMarketPda, getCreateMarketInstructionAsync } from "../app/generated/isobar";
+import { MARKET_TOLERANCE_MILLI } from "../app/lib/isobar";
 import { clientFor, explorerTx, loadSigner } from "./lib";
 import { CITY, CITY_CELL } from "./world";
 
@@ -28,6 +29,7 @@ async function main() {
     cmpGt: true,
     closeTs,
     minReports: 5,
+    toleranceMilli: MARKET_TOLERANCE_MILLI,
   });
   const [market] = await findMarketPda({ creator: creator.address, marketId });
   const res = await client.sendTransaction([ix]);

@@ -24,8 +24,24 @@ import type { SolanaClient } from "./solana-client";
 
 export const STATUS = { OPEN: 0, RESOLVED: 1, VOID: 2 } as const;
 export const KIND = { NUMERIC: 0, BINARY: 1 } as const;
-/** Matches the devnet Config (tolerance_milli). Used only to label reports in the UI. */
-export const TOLERANCE_MILLI = 1_500n;
+/** Devnet Config tolerance_milli: what a market created with tolerance 0 settles with. */
+export const CONFIG_TOLERANCE_MILLI = 1_500n;
+/**
+ * Tolerance new markets are opened with. The cell's real stations sit up to ~20 km apart and
+ * honestly differ by 2-3 °C, so ±1.5 °C slashed half of them; ±3.0 °C only catches broken ones.
+ */
+export const MARKET_TOLERANCE_MILLI = 3_000n;
+
+/** Tolerance a market settles (or settled) with. */
+export function toleranceOf(m: Pick<Market, "toleranceMilli">) {
+  return m.toleranceMilli > 0n ? m.toleranceMilli : CONFIG_TOLERANCE_MILLI;
+}
+
+/** True if a numeric reading is outside the market's tolerance around its settled median. */
+export function isOffMedian(m: Pick<Market, "toleranceMilli" | "resolvedValue">, value: bigint) {
+  const d = value - m.resolvedValue;
+  return (d < 0n ? -d : d) > toleranceOf(m);
+}
 export const LAMPORTS_PER_SOL = 1_000_000_000n;
 
 export type MarketWithAddress = { address: Address; data: Market };

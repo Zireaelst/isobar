@@ -5,7 +5,7 @@ import Link from "next/link";
 import useSWR from "swr";
 import { useSolanaClient } from "../lib/solana-client-context";
 import { useNow } from "../lib/hooks/use-now";
-import { KIND, STATUS, TOLERANCE_MILLI, fetchMarkets, formatMilli, formatSol, yesPercent } from "../lib/isobar";
+import { KIND, STATUS, fetchMarkets, isOffMedian, formatMilli, formatSol, yesPercent } from "../lib/isobar";
 import { STATION_LABELS, stationLabel } from "../lib/stations";
 import { Chip, Modal, Skeleton, countdown } from "./ui";
 import { TradePanel } from "./trade-panel";
@@ -82,7 +82,7 @@ export function FeaturedMarket() {
         </span>
         {SENSORS.map(([reporter, l]) => {
           const v = reports.get(reporter);
-          const off = settled && v !== undefined && (v - m.resolvedValue > TOLERANCE_MILLI || m.resolvedValue - v > TOLERANCE_MILLI);
+          const off = settled && v !== undefined && isOffMedian(m, v);
           return (
             <div key={reporter} className="grid grid-cols-[14px_64px_1fr_auto] items-center gap-2">
               <span className={`h-1.5 w-1.5 ${v === undefined ? (open ? "bg-border" : "animate-pulse bg-alert") : off ? "bg-alert" : "bg-signal"}`} />

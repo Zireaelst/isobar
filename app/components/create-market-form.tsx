@@ -7,7 +7,7 @@ import { useWallet } from "../lib/wallet/context";
 import { useSendTransaction } from "../lib/hooks/use-send-transaction";
 import { useCluster } from "./cluster-context";
 import { parseTransactionError } from "../lib/errors";
-import { KIND } from "../lib/isobar";
+import { KIND, MARKET_TOLERANCE_MILLI } from "../lib/isobar";
 import { useNow } from "../lib/hooks/use-now";
 import { Button, Chip, Label, Modal } from "./ui";
 
@@ -82,6 +82,7 @@ function CreateMarketForm({ onCreated }: { onCreated: () => void }) {
         cmpGt: above,
         closeTs,
         minReports: 5,
+        toleranceMilli: MARKET_TOLERANCE_MILLI,
       });
       const sig = await send({ instructions: [ix] });
       toast.success("Market opened", {

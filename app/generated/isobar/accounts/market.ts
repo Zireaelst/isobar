@@ -91,6 +91,12 @@ export type Market = {
   fee: bigint;
   reports: Array<ReportEntry>;
   bump: number;
+  /**
+   * Max distance from the median (milli-units) for a report to count as accurate on this market.
+   * 0 means the config default. Kept last so markets created before this field still decode
+   * (their spare space is zeros, which reads as 0).
+   */
+  toleranceMilli: bigint;
 };
 
 export type MarketArgs = {
@@ -114,6 +120,12 @@ export type MarketArgs = {
   fee: number | bigint;
   reports: Array<ReportEntryArgs>;
   bump: number;
+  /**
+   * Max distance from the median (milli-units) for a report to count as accurate on this market.
+   * 0 means the config default. Kept last so markets created before this field still decode
+   * (their spare space is zeros, which reads as 0).
+   */
+  toleranceMilli: number | bigint;
 };
 
 /** Gets the encoder for {@link MarketArgs} account data. */
@@ -138,6 +150,7 @@ export function getMarketEncoder(): Encoder<MarketArgs> {
       ["fee", getU64Encoder()],
       ["reports", getArrayEncoder(getReportEntryEncoder())],
       ["bump", getU8Encoder()],
+      ["toleranceMilli", getI64Encoder()],
     ]),
     (value) => ({ ...value, discriminator: MARKET_DISCRIMINATOR }),
   );
@@ -164,6 +177,7 @@ export function getMarketDecoder(): Decoder<Market> {
     ["fee", getU64Decoder()],
     ["reports", getArrayDecoder(getReportEntryDecoder())],
     ["bump", getU8Decoder()],
+    ["toleranceMilli", getI64Decoder()],
   ]);
 }
 

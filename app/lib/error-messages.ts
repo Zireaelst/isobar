@@ -34,4 +34,5 @@ export const PROGRAM_ERROR_MESSAGES: Record<number, string> = {
   6030: "Amount must be greater than zero",
   6031: "Expected an Ed25519 signature check right before this instruction",
   6032: "The signature is not from this station's device key or not over this report",
+  6033: "Tolerance cannot be negative",
 };

@@ -16,6 +16,7 @@ import {
   getCreateRequestInstructionAsync,
   getPlaceBetInstructionAsync,
 } from "../app/generated/isobar";
+import { MARKET_TOLERANCE_MILLI } from "../app/lib/isobar";
 import { clientFor, explorerTx, loadSigner } from "./lib";
 import { CITY, CITY_CELL } from "./world";
 
@@ -84,6 +85,7 @@ async function main() {
         cmpGt: true,
         closeTs,
         minReports: 5,
+        toleranceMilli: MARKET_TOLERANCE_MILLI,
       });
       const res = await solana.sendTransaction([ix]);
       const [market] = await findMarketPda({ creator: agent.address, marketId: closeTs });

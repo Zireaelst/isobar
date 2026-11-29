@@ -3,7 +3,7 @@
 import Link from "next/link";
 import useSWR from "swr";
 import { useSolanaClient } from "../lib/solana-client-context";
-import { KIND, STATUS, TOLERANCE_MILLI, fetchMarkets, formatMilli } from "../lib/isobar";
+import { KIND, STATUS, fetchMarkets, isOffMedian, formatMilli } from "../lib/isobar";
 
 const label = "font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground";
 
@@ -31,7 +31,7 @@ export function SettlementFeed() {
           const outcome = m.outcome.__option === "Some" ? m.outcome.value : null;
           const slashed =
             m.kind === KIND.NUMERIC && m.status === STATUS.RESOLVED
-              ? m.reports.filter((r) => r.value - m.resolvedValue > TOLERANCE_MILLI || m.resolvedValue - r.value > TOLERANCE_MILLI).length
+              ? m.reports.filter((r) => isOffMedian(m, r.value)).length
               : 0;
           return (
             <Link

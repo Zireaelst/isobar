@@ -4,11 +4,11 @@ import useSWR from "swr";
 import type { LiveReading } from "../lib/sources";
 import { medianOf } from "../lib/sources";
 import { STATION_LABELS } from "../lib/stations";
-import { TOLERANCE_MILLI } from "../lib/isobar";
+import { MARKET_TOLERANCE_MILLI } from "../lib/isobar";
 
 type Payload = { cell: string; fetchedAt: string; readings: LiveReading[] };
 
-const TOL = Number(TOLERANCE_MILLI) / 1000;
+const TOL = Number(MARKET_TOLERANCE_MILLI) / 1000;
 const th = "px-4 py-3 font-normal";
 
 function age(iso: string | null, now: number) {
@@ -78,7 +78,7 @@ export function LiveSources() {
                     {dev == null ? "—" : `${dev >= 0 ? "+" : ""}${dev.toFixed(2)}`}
                   </td>
                   <td className={`px-4 py-3 ${r.tempC == null ? "text-muted-foreground" : off ? "text-alert" : "text-muted"}`}>
-                    {r.tempC == null ? "No fresh reading" : !r.bridge ? "In cell, not bridged" : off ? `Outside ±${TOL} °C, would be slashed` : "In consensus"}
+                    {r.tempC == null ? "No fresh reading" : !r.bridge ? "In cell, not bridged" : off ? `Outside ±${TOL.toFixed(1)} °C, would be slashed` : "In consensus"}
                   </td>
                 </tr>
               );
