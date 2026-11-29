@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
-import { HeroBackdrop } from "./components/hero-backdrop";
+import { HeroTerrain } from "./components/hero-terrain";
 import { SiteHeader } from "./components/site-header";
 import { SettlementFeed } from "./components/settlement-feed";
 import { ReadingsTicker } from "./components/readings-ticker";
@@ -90,7 +90,7 @@ export default function Landing() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <HeroBackdrop temperature={temp} />
+        <HeroTerrain temperature={temp} />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-b from-background via-background/80 to-transparent md:w-1/2 md:bg-gradient-to-r md:via-background/70"
