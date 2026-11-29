@@ -51,7 +51,7 @@ Agents are first-class users: an AI agent can open markets, seed liquidity and p
 | Config PDA | [`79yt65PxzTZM2erHQb8g9h3Dowh6xen7Af2nPwAgqkgK`](https://explorer.solana.com/address/79yt65PxzTZM2erHQb8g9h3Dowh6xen7Af2nPwAgqkgK?cluster=devnet) |
 | Credit vault | [`FX2jqGrX82MhwGnCevF624MaCYeLMMccv9EcUM9gNrt6`](https://explorer.solana.com/address/FX2jqGrX82MhwGnCevF624MaCYeLMMccv9EcUM9gNrt6?cluster=devnet) |
 
-Config on devnet: 2% market fee, 10% slash, 0.02 SOL minimum stake, 10-minute report window, ±1.5 °C tolerance.
+Config on devnet: 2% market fee, 10% slash, 0.02 SOL minimum stake, 10-minute report window, ±1.5 °C default tolerance. Each market can set its own tolerance when it is created (0 = the config default); markets opened by the app and scripts use ±3.0 °C, because real stations spread over a ~20 km cell honestly differ by 2–3 °C.
 
 ## The program
 
@@ -122,7 +122,7 @@ Other scripts: `stations.ts` (the seven simulated stations), `create-market.ts`,
 ## Known limits (honest list)
 
 - **The bridge vouches for the stations.** Bridged readings come from real WeatherXM and Sensor.Community hardware, but the stations do not sign: the bridge holds their device keys. Every reading names its source station, so anyone can check it against the public API. WeatherXM's public endpoint is the one its explorer uses and is not documented; its documented Pro API needs a key.
-- **The tolerance is too tight for real stations.** ±1.5 °C is fixed in the devnet config. Real stations spread over a 20 km cell often differ by 2–3 °C, so honest stations get slashed. The fix is a per-market or updatable tolerance.
+- **The tolerance is a fixed band, not a model of the cell.** ±3.0 °C keeps honest real stations in consensus and still catches broken ones, but it does not account for each station's position or hardware. Markets created before per-market tolerance settle with the config's ±1.5 °C.
 - **The first seven stations are simulated** (Open-Meteo plus noise, Catford miscalibrated on purpose). They stay registered for history and are marked as simulated.
 - **Reporters can trade the markets they settle.** Median/majority plus slashing makes manipulation expensive, not impossible.
 - **No hardware attestation yet.** Device keys prove a reading came from the registered key, not that the key lives in secure hardware. One wallet = one reporter.
