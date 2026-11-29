@@ -8,6 +8,7 @@ import { REPORTER_KIND, fetchReporters, formatSol } from "../lib/isobar";
 import { stationLabel } from "../lib/stations";
 import { Stat } from "../components/ui";
 import { CoverageMap } from "../components/coverage-map";
+import { LiveSources } from "../components/live-sources";
 
 const label = "font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground";
 
@@ -32,7 +33,8 @@ export default function NetworkPage() {
           </h1>
           <p className="max-w-xl text-muted">
             {data ? `${sensors} sensor stations and ${rows.length - sensors} people` : "Reporters"} have stake on the line.
-            Accuracy is the share of their reports that matched the final consensus.
+            Real WeatherXM and Sensor.Community stations are bridged in with their own device keys. Accuracy is the share of
+            their reports that matched the final consensus.
           </p>
         </div>
 
@@ -51,6 +53,8 @@ export default function NetworkPage() {
         )}
 
         {data && <CoverageMap reporters={data} />}
+
+        <LiveSources />
 
         {error && <p className="font-mono text-sm text-alert">Could not load reporters: {String(error.message ?? error)}</p>}
         {isLoading && <p className="font-mono text-sm text-muted-foreground">Reading reporters from devnet…</p>}
@@ -85,6 +89,14 @@ export default function NetworkPage() {
                           <span className="text-foreground">{r.label.id}</span>{" "}
                           <span className="text-muted">{r.label.area}</span>
                         </a>
+                        {r.label.source && (
+                          <a href={r.label.url} target="_blank" rel="noopener noreferrer" className="ml-2 border border-signal/40 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-signal-soft hover:border-signal">
+                            {r.label.source}
+                          </a>
+                        )}
+                        {r.label.simulated && (
+                          <span className="ml-2 border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Simulated</span>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-muted">{r.data.kind === REPORTER_KIND.SENSOR ? "Sensor" : "Human"}</td>
                       <td className="px-4 py-3 text-muted">{r.data.cell.toString(16).slice(0, 7)}</td>

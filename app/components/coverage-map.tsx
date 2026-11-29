@@ -76,16 +76,25 @@ export function CoverageMap({ reporters }: Props) {
           const healthy = r.data.reports === 0 || r.data.correct / r.data.reports >= 0.8;
           return (
             <g key={r.address}>
-              <title>{`${l.id} ${l.area} · ${r.data.reports} reports`}</title>
-              <rect x={x - 6} y={y - 6} width={12} height={12} fill={healthy ? "var(--foreground)" : "var(--alert)"} />
-              <text x={x + 10} y={y + 4} fontSize={11} fill={healthy ? "var(--muted)" : "var(--alert)"} fontFamily="var(--font-geist-mono)">
-                {l.area.toUpperCase()}
-              </text>
+              <title>{`${l.id} ${l.area}${l.source ? ` (${l.source})` : ""} · ${r.data.reports} reports`}</title>
+              <rect
+                x={x - 6}
+                y={y - 6}
+                width={12}
+                height={12}
+                fill={!healthy ? "var(--alert)" : l.source ? "var(--signal)" : "var(--foreground)"}
+                fillOpacity={l.simulated ? 0.35 : 1}
+              />
+              {!l.simulated && (
+                <text x={x + 10} y={y + 4} fontSize={11} fill={healthy ? "var(--muted)" : "var(--alert)"} fontFamily="var(--font-geist-mono)">
+                  {l.source ? l.id : l.area.toUpperCase()}
+                </text>
+              )}
             </g>
           );
         })}
         <text x={PAD} y={H - PAD / 2} fontSize={10} fill="var(--muted-foreground)" fontFamily="var(--font-geist-mono)">
-          H3 RES 5 · CELL {focus.slice(0, 9)} · {sensors.length} STATIONS · {humans} PEOPLE · BLUE = COVERED CELL · DASHED = NEXT CELLS
+          H3 RES 5 · CELL {focus.slice(0, 9)} · {sensors.length} STATIONS · {humans} PEOPLE · BLUE = REAL STATION · FADED = SIMULATED · DASHED = NEXT CELLS
         </text>
       </svg>
       {cells.length > 1 && (

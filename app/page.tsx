@@ -62,7 +62,7 @@ const FAQ = [
   },
   {
     q: "Is this live?",
-    a: "Yes, on Solana devnet. The London stations are simulated: seven devnet wallets report real Open-Meteo temperatures, and one is miscalibrated on purpose so you can watch slashing happen.",
+    a: "Yes, on Solana devnet, with real stations. Eight WeatherXM and Sensor.Community stations inside the London cell are bridged in: at every close their live readings are signed with their own device keys and settle the market. The original seven simulated stations are still listed, marked as simulated.",
   },
 ];
 
