@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
-import { HeroScene } from "./components/hero-scene";
+import { HeroBackdrop } from "./components/hero-backdrop";
 import { SiteHeader } from "./components/site-header";
 import { SettlementFeed } from "./components/settlement-feed";
 import { ReadingsTicker } from "./components/readings-ticker";
@@ -90,10 +90,10 @@ export default function Landing() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <HeroScene temperature={temp} />
+        <HeroBackdrop temperature={temp} />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-background via-background/70 to-transparent md:w-1/2"
+          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-b from-background via-background/80 to-transparent md:w-1/2 md:bg-gradient-to-r md:via-background/70"
         />
         <div className="relative mx-auto grid min-h-[640px] max-w-6xl content-start gap-12 px-5 pt-20 pb-64 md:min-h-[720px] md:content-center md:pb-20">
           <div className="grid content-center gap-6">
@@ -124,7 +124,7 @@ export default function Landing() {
                 Run a station
               </Link>
             </div>
-            <div className="flex max-w-md flex-wrap gap-x-6 gap-y-2 pt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+            <div className="hidden max-w-md flex-wrap gap-x-6 gap-y-2 pt-2 font-mono md:flex text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
               <span>▪ Median of k stations</span>
               <span>▪ 10% slash outside ±1.5 °C</span>
               <span>▪ 2% of every pool to reporters</span>
